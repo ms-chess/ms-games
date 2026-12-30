@@ -26,8 +26,8 @@ nav [aria-pressed=true]{background:var(--geel);color:#1c1a4a}
 main{padding:12px 0 56px}h2{font:400 28px/1.1 Bowlby,Impact,sans-serif;margin:32px 0 14px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
 #games ul li:first-child,#schaken ul li:first-child{grid-column:span 2;grid-row:span 2}
-#games ul li:first-child img,#schaken ul li:first-child img{flex:1;min-height:0}
-@media(max-width:620px){#games ul li:first-child,#schaken ul li:first-child{grid-column:auto;grid-row:auto}}
+#games ul li:first-child img,#schaken ul li:first-child img{flex:1;min-height:0;aspect-ratio:auto}
+@media(max-width:620px){#games ul li:first-child img,#schaken ul li:first-child img{flex:none;aspect-ratio:8/5}#games ul li:first-child,#schaken ul li:first-child{grid-column:auto;grid-row:auto}}
 a{display:flex;flex-direction:column;height:100%;background:var(--vlak);color:inherit;text-decoration:none;border-radius:16px;overflow:hidden;padding-bottom:16px}
 a img{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top;display:block;margin-bottom:12px;transition:transform .2s}
 a:hover img{transform:scale(1.03)}a:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}

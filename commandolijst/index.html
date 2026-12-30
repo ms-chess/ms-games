@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commandolijst — PowerShell, Kali &amp; Python</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#0E1B24;--panel:#142530;--panel2:#1B3140;--ink:#E6EEF2;--dim:#7F98A6;--blue:#6FB3FF;--amber:#FFB454;--green:#7FD6A8;--line:#24404F}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EAF0F2;--panel:#FFFFFF;--panel2:#F2F6F7;--ink:#10222C;--dim:#5A7280;--blue:#1E5FA8;--amber:#A85A00;--green:#1E7A50;--line:#C5D4DB}}
+:root[data-theme="dark"]{--bg:#0E1B24;--panel:#142530;--panel2:#1B3140;--ink:#E6EEF2;--dim:#7F98A6;--blue:#6FB3FF;--amber:#FFB454;--green:#7FD6A8;--line:#24404F}
+:root[data-theme="light"]{--bg:#EAF0F2;--panel:#FFFFFF;--panel2:#F2F6F7;--ink:#10222C;--dim:#5A7280;--blue:#1E5FA8;--amber:#A85A00;--green:#1E7A50;--line:#C5D4DB}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:var(--dim);font-size:13px;max-width:70ch;margin:0 0 18px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:2}
+.tabs button{font:inherit;font-size:14px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px;cursor:pointer;flex:1}
+.tabs button.on.ps{color:var(--blue);border-color:var(--blue)}
+.tabs button.on.kali{color:var(--amber);border-color:var(--amber)}
+.tabs button.on.py{color:var(--green);border-color:var(--green)}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.col{display:none}
+.col.show{display:block}
+.col h2{font-size:16px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.col.ps h2{--accent:var(--blue);color:var(--blue)}
+.col.kali h2{--accent:var(--amber);color:var(--amber)}
+.col.py h2{--accent:var(--green);color:var(--green)}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:4px;margin-bottom:12px;overflow:hidden}
+.grp summary{cursor:pointer;padding:10px 12px;font-size:14px;list-style:none}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::before{content:'▸ ';color:var(--dim)}
+.grp[open] summary::before{content:'▾ '}
+.rowbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px;padding:11px 14px;cursor:pointer}
+.rowbtn:hover,.rowbtn:focus-visible{background:var(--panel2)}
+.rowbtn:focus-visible{outline:2px solid var(--accent2,var(--dim));outline-offset:-2px}
+.rowbtn .cmdtxt{overflow-wrap:anywhere;flex:1}
+.rowbtn .chev{color:var(--dim);flex:0 0 auto}
+/* modal */
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#ov.show{display:flex}
+#panel{background:var(--panel);width:100%;max-width:640px;max-height:82vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#panelHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+#panelCmd{font-size:16px;font-weight:600;overflow-wrap:anywhere;margin:0}
+#panelClose{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+#panelClose:focus-visible{outline:2px solid var(--ink)}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:14px 0 4px}
+.lbl:first-of-type{margin-top:0}
+#panelDesc,#panelUse{margin:0;font-size:14px}
+#panelUse b{color:var(--green)}
+footer{color:var(--dim);font-size:12px;margin-top:24px;max-width:70ch}
+</style>
+</head>
+<body>
+<main>
+<h1>Commandolijst</h1>
+<p class="sub">Security-commando's voor PowerShell, Kali Linux en Python. Tik op een commando voor volledige uitleg en een gebruiksvoorbeeld. Bedoeld voor eigen systemen, testlabs (Hackerslab, TryHackMe, HTB) of met uitdrukkelijke toestemming.</p>
+<div class="tabs">
+<button class="on ps" data-t="ps">PowerShell</button>
+<button class="kali" data-t="kali">Kali Linux</button>
+<button class="py" data-t="py">Python</button>
+</div>
+<div id="tabroot"></div>
+<footer>Gebruik deze commando's alleen op systemen die van jou zijn of waarvoor je schriftelijke toestemming hebt. Zonder toestemming is dit strafbaar (computervredebreuk). Oefen legaal op platforms zoals Hackerslab, TryHackMe, Hack The Box of OverTheWire.</footer>
+</main>
+
+<div id="ov"><div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelCmd">
+<div id="panelHead"><p id="panelCmd"></p><button id="panelClose" aria-label="Sluiten">✕</button></div>
+<div class="lbl">Wat het doet</div>
+<p id="panelDesc"></p>
+<div class="lbl" id="useLbl">Gebruik</div>
+<p id="panelUse"></p>
+</div></div>
+
+<script>
+const DATA = {
+ps: [
+{title:'Navigatie &amp; bestanden', items:[
+{cmd:'Get-Location', desc:'Toont de map waarin je momenteel werkt.', use:'Typ het commando zonder opties. Vergelijkbaar met "cd" zonder argument op Linux.'},
+{cmd:'Set-Location &lt;pad&gt;', desc:'Wisselt naar een andere map (het "cd"-commando van PowerShell).', use:'Voorbeeld: <b>Set-Location C:\\Users\\Naam\\Documenten</b>'},
+{cmd:'Get-ChildItem -Force', desc:'Toont alle bestanden en mappen in de huidige map, inclusief verborgen items.', use:'Zonder -Force zie je alleen zichtbare bestanden, net als "ls" op Linux.'},
+{cmd:'Get-ChildItem -Recurse -Filter &lt;patroon&gt;', desc:'Zoekt bestanden op naam door alle submappen heen.', use:'Voorbeeld: <b>Get-ChildItem -Recurse -Filter *.txt</b> vindt alle tekstbestanden.'},
+{cmd:'Get-Content &lt;bestand&gt;', desc:'Toont de inhoud van een tekstbestand in het scherm.', use:'Voorbeeld: <b>Get-Content wachtwoord.txt</b>'},
+{cmd:'Select-String "&lt;tekst&gt;" &lt;bestand&gt;', desc:'Doorzoekt een bestand op een stukje tekst en toont de regels waar het voorkomt.', use:'Voorbeeld: <b>Select-String "wachtwoord" logboek.txt</b>'},
+{cmd:'Copy-Item / Move-Item', desc:'Kopieert of verplaatst een bestand of map naar een andere locatie.', use:'Voorbeeld: <b>Copy-Item a.txt b.txt</b>'},
+{cmd:'Remove-Item &lt;bestand&gt;', desc:'Verwijdert een bestand of map permanent.', use:'Let op: er is geen prullenbak, dus controleer het pad goed.'},
+{cmd:'New-Item -ItemType File/Directory', desc:'Maakt een nieuw leeg bestand of een nieuwe map aan.', use:'Voorbeeld: <b>New-Item -ItemType Directory -Name testmap</b>'},
+{cmd:'Compress-Archive / Expand-Archive', desc:'Zet bestanden om naar een zip-archief, of pakt een zip-bestand uit.', use:'Handig om gevonden bestanden of bewijsmateriaal te bundelen.'}
+]},
+{title:'Systeeminfo', items:[
+{cmd:'Get-ComputerInfo', desc:'Geeft een groot overzicht van het systeem: besturingssysteem, geheugen, BIOS en meer.', use:'Handig als eerste stap om te zien met welk systeem je te maken hebt.'},
+{cmd:'systeminfo', desc:'Klassiek commando dat OS-versie, geïnstalleerde patches en hardware-informatie toont.', use:'Werkt ook in de oude cmd.exe.'},
+{cmd:'Get-Process', desc:'Toont alle programma\'s en achtergrondprocessen die op dit moment draaien.', use:'Voorbeeld: <b>Get-Process | Sort-Object CPU -Descending</b> toont de zwaarste processen bovenaan.'},
+{cmd:'Get-Service', desc:'Toont alle Windows-diensten en of ze actief zijn (running/stopped).', use:'Nuttig om te zien welke achtergrondservices actief zijn en mogelijk kwetsbaar.'},
+{cmd:'Get-CimInstance Win32_StartupCommand', desc:'Toont welke programma\'s automatisch opstarten bij het inloggen.', use:'Aanvallers (en malware) gebruiken dit vaak om zich blijvend te nestelen.'},
+{cmd:'Get-ScheduledTask', desc:'Toont alle geplande taken op het systeem.', use:'Geplande taken worden soms misbruikt om kwaadaardige code steeds opnieuw te draaien.'},
+{cmd:'whoami /all', desc:'Toont wie je bent, tot welke groepen je behoort en welke rechten (privileges) je hebt.', use:'Een van de eerste commando\'s om te draaien na het binnenkomen op een systeem.'},
+{cmd:'Get-LocalUser / Get-LocalGroup', desc:'Toont alle lokale gebruikersaccounts respectievelijk lokale groepen op het systeem.', use:'Handig om te zien welke accounts bestaan, ook onbekende of vergeten accounts.'},
+{cmd:'Get-LocalGroupMember Administrators', desc:'Toont welke gebruikers lid zijn van de groep Administrators.', use:'Belangrijk om te controleren wie volledige (admin)rechten heeft.'},
+{cmd:'Get-HotFix', desc:'Toont welke Windows-updates en beveiligingspatches zijn geïnstalleerd.', use:'Ontbrekende patches wijzen vaak op bekende, uitbuitbare kwetsbaarheden.'},
+{cmd:'Get-CimInstance Win32_Product', desc:'Toont een lijst van geïnstalleerde software op het systeem.', use:'Verouderde software is een veelvoorkomend aanvalspunt.'}
+]},
+{title:'Netwerk', items:[
+{cmd:'Get-NetIPConfiguration', desc:'Toont IP-adres, gateway en DNS-instellingen (vergelijkbaar met ipconfig).', use:'Eerste stap om je eigen netwerkpositie te begrijpen.'},
+{cmd:'Test-Connection &lt;host&gt;', desc:'Stuurt pingberichten naar een host om te checken of deze bereikbaar is.', use:'Voorbeeld: <b>Test-Connection 192.168.1.1</b>'},
+{cmd:'Test-NetConnection &lt;host&gt; -Port &lt;n&gt;', desc:'Test of een specifieke poort op een host open staat.', use:'Voorbeeld: <b>Test-NetConnection voorbeeld.lokaal -Port 443</b>'},
+{cmd:'Get-NetTCPConnection', desc:'Toont alle actieve TCP-netwerkverbindingen van dit systeem (vergelijkbaar met netstat).', use:'Handig om te zien of er onverwachte verbindingen actief zijn.'},
+{cmd:'Get-NetUDPEndpoint', desc:'Toont welke UDP-poorten momenteel openstaan of in gebruik zijn.', use:'UDP wordt bijvoorbeeld gebruikt door DNS en sommige VPN\'s.'},
+{cmd:'Resolve-DnsName &lt;domein&gt;', desc:'Zoekt het IP-adres op dat bij een domeinnaam hoort.', use:'Voorbeeld: <b>Resolve-DnsName voorbeeld.nl</b>'},
+{cmd:'Get-NetNeighbor', desc:'Toont de ARP-tabel: welke apparaten op het lokale netwerk recent zijn gezien.', use:'Handig om andere apparaten in hetzelfde netwerksegment te ontdekken.'},
+{cmd:'Get-NetRoute', desc:'Toont de routetabel: hoe verkeer het systeem verlaat richting andere netwerken.', use:'Nuttig om te begrijpen hoe het systeem verbonden is met andere netwerken.'},
+{cmd:'Get-NetFirewallRule', desc:'Toont de ingestelde firewallregels van Windows.', use:'Handig om te zien welk verkeer wordt toegestaan of geblokkeerd.'},
+{cmd:'Get-NetAdapter', desc:'Toont alle netwerkadapters (kaarten) van het systeem en hun status.', use:'Zie of wifi, ethernet of VPN-adapters actief zijn.'},
+{cmd:'Get-SmbShare / Get-SmbSession', desc:'Toont gedeelde mappen (shares) en wie daar momenteel verbinding mee heeft.', use:'Verkeerd geconfigureerde shares zijn een klassiek lek.'},
+{cmd:'1..1024 | %{...TcpClient...}', desc:'Een eenvoudige, zelfgeschreven poortscan met alleen PowerShell, zonder extra tools.', use:'Alleen gebruiken op je eigen systeem/lab; kan traag zijn en firewalls triggeren.'}
+]},
+{title:'Security &amp; logging', items:[
+{cmd:'Get-EventLog -LogName Security', desc:'Leest het Windows-beveiligingslogboek uit (inlogpogingen, rechtenwijzigingen, etc.).', use:'Onmisbaar bij het onderzoeken van een incident.'},
+{cmd:'Get-WinEvent -LogName Security', desc:'Modernere en krachtigere manier om logboeken te doorzoeken dan Get-EventLog.', use:'Ondersteunt geavanceerde filters op grote hoeveelheden logs.'},
+{cmd:'Get-WinEvent -FilterHashtable @{Id=4625}', desc:'Filtert specifiek op gebeurtenis-ID 4625: mislukte inlogpogingen.', use:'Veel herhaalde 4625-meldingen kunnen wijzen op een brute-force-aanval.'},
+{cmd:'Get-ExecutionPolicy', desc:'Toont welk beleid bepaalt of PowerShell-scripts mogen worden uitgevoerd.', use:'Een strikt beleid voorkomt dat kwaadaardige scripts zomaar draaien.'},
+{cmd:'Set-ExecutionPolicy RemoteSigned', desc:'Past het scriptbeleid aan zodat lokale scripts wel, maar ongetekende externe scripts niet draaien.', use:'Alleen wijzigen op systemen die van jou zijn.'},
+{cmd:'Get-MpComputerStatus', desc:'Toont de status van Windows Defender: is het actief, wanneer voor het laatst gescand.', use:'Handig om te checken of bescherming daadwerkelijk aanstaat.'},
+{cmd:'Get-MpThreatDetection', desc:'Toont een geschiedenis van bedreigingen die Windows Defender heeft gedetecteerd.', use:'Nuttig bij het nagaan of een systeem eerder al besmet is geweest.'},
+{cmd:'Get-Acl &lt;pad&gt;', desc:'Toont wie welke rechten heeft op een bestand of map.', use:'Voorbeeld: <b>Get-Acl C:\\gedeeld\\bestand.txt</b>'},
+{cmd:'Get-Credential', desc:'Vraagt op een veilige manier om een gebruikersnaam en wachtwoord, zonder het zichtbaar te typen.', use:'Gebruik dit in scripts in plaats van wachtwoorden hardcoderen.'},
+{cmd:'Get-CimInstance Win32_UserAccount', desc:'Geeft gedetailleerde informatie per gebruikersaccount, zoals of het is uitgeschakeld.', use:'Uitgebreider dan Get-LocalUser.'},
+{cmd:'auditpol /get /category:*', desc:'Toont welk auditbeleid actief is: welke gebeurtenissen Windows precies logt.', use:'Als er weinig wordt gelogd, zijn incidenten later lastiger te reconstrueren.'}
+]},
+{title:'Scripting &amp; data', items:[
+{cmd:'Invoke-WebRequest &lt;url&gt;', desc:'Stuurt een HTTP-verzoek naar een webadres en toont het antwoord.', use:'Voorbeeld: <b>Invoke-WebRequest https://voorbeeld.nl</b>'},
+{cmd:'Invoke-RestMethod &lt;url&gt;', desc:'Vergelijkbaar met Invoke-WebRequest, maar zet JSON-antwoorden automatisch om naar bruikbare data.', use:'Handig bij het testen van API\'s.'},
+{cmd:'ConvertTo-Json / ConvertFrom-Json', desc:'Zet PowerShell-data om naar JSON-tekst, of andersom.', use:'Nuttig bij het verwerken van API-resultaten of configuratiebestanden.'},
+{cmd:'Get-FileHash &lt;bestand&gt;', desc:'Berekent een digitale vingerafdruk (hash) van een bestand om integriteit te controleren.', use:'Vergelijk de hash met een bekende, vertrouwde waarde om manipulatie te detecteren.'},
+{cmd:'[Convert]::FromBase64String(&lt;tekst&gt;)', desc:'Decodeert een Base64-gecodeerde tekst terug naar de originele data.', use:'Base64 is codering, geen versleuteling — iedereen kan het terugdraaien.'},
+{cmd:'ForEach-Object / Where-Object', desc:'Herhaalt een actie voor elk item in een lijst, of filtert een lijst op een voorwaarde.', use:'Bouwstenen van bijna elk PowerShell-script.'},
+{cmd:'Export-Csv / Import-Csv', desc:'Schrijft data weg naar een CSV-bestand, of leest een CSV-bestand in.', use:'Handig om scanresultaten overzichtelijk te bewaren.'},
+{cmd:'Start-Transcript', desc:'Legt alles vast wat je in de sessie typt en als output krijgt, in een logbestand.', use:'Nuttig voor documentatie tijdens een pentest of oefensessie.'},
+{cmd:'Get-Help &lt;cmdlet&gt; -Full', desc:'Toont de volledige documentatie en voorbeelden van een commando.', use:'Voorbeeld: <b>Get-Help Get-Process -Full</b>'}
+]},
+{title:'Remote &amp; Active Directory', items:[
+{cmd:'Enter-PSSession -ComputerName &lt;host&gt;', desc:'Opent een interactieve PowerShell-sessie op een andere computer via het netwerk.', use:'Vereist toestemming en de juiste rechten op de doelmachine.'},
+{cmd:'Invoke-Command -ComputerName &lt;host&gt; -ScriptBlock {...}', desc:'Voert een commando of script uit op een andere computer zonder een volledige sessie te openen.', use:'Voorbeeld: <b>Invoke-Command -ComputerName pc2 -ScriptBlock {Get-Process}</b>'},
+{cmd:'Test-WSMan &lt;host&gt;', desc:'Controleert of een computer bereikbaar is via WinRM (de remote-beheerdienst van Windows).', use:'Handig voordat je Enter-PSSession probeert.'},
+{cmd:'Get-ADUser -Filter *', desc:'Toont alle gebruikers in een Active Directory-domein (vereist de RSAT-module).', use:'Basis voor het in kaart brengen van een bedrijfsnetwerk.'},
+{cmd:'Get-ADGroupMember &lt;groep&gt;', desc:'Toont welke gebruikers lid zijn van een specifieke AD-groep.', use:'Voorbeeld: <b>Get-ADGroupMember "Domain Admins"</b>'},
+{cmd:'nltest /dclist:&lt;domein&gt;', desc:'Toont welke domeincontrollers een Active Directory-domein beheren.', use:'Handig bij het verkennen van bedrijfsnetwerken.'}
+]}
+],
+kali: [
+{title:'Navigatie &amp; bestanden', items:[
+{cmd:'pwd', desc:'Toont de map waarin je momenteel werkt (print working directory).'},
+{cmd:'cd &lt;pad&gt;', desc:'Wisselt naar een andere map.', use:'Voorbeeld: <b>cd /home/kali/Documenten</b>'},
+{cmd:'ls -la', desc:'Toont alle bestanden en mappen, inclusief verborgen bestanden (die met een punt beginnen) en details zoals rechten.'},
+{cmd:'find . -name "&lt;patroon&gt;"', desc:'Zoekt recursief naar bestanden op naam, vanaf de huidige map.', use:'Voorbeeld: <b>find . -name "*.txt"</b>'},
+{cmd:'cat / less &lt;bestand&gt;', desc:'Toont de inhoud van een bestand; less doet dit pagina voor pagina bij lange bestanden.'},
+{cmd:'grep -r "&lt;tekst&gt;" .', desc:'Doorzoekt alle bestanden in de huidige map (en submappen) op een stukje tekst.', use:'Voorbeeld: <b>grep -r "wachtwoord" .</b>'},
+{cmd:'chmod / chown', desc:'chmod wijzigt wie een bestand mag lezen/schrijven/uitvoeren; chown wijzigt de eigenaar.', use:'Voorbeeld: <b>chmod +x script.sh</b> maakt een script uitvoerbaar. <b>chmod 700 bestand</b> sluit het af voor iedereen behalve jezelf.'},
+{cmd:'tar -czf / -xzf', desc:'Maakt een gecomprimeerd archief van bestanden (-czf) of pakt er een uit (-xzf).', use:'Voorbeeld: <b>tar -czf archief.tar.gz map/</b>'},
+{cmd:'diff &lt;a&gt; &lt;b&gt;', desc:'Toont de verschillen tussen twee bestanden regel voor regel.'}
+]},
+{title:'Verkenning &amp; scannen', items:[
+{cmd:'nmap -sV &lt;doel&gt;', desc:'Scant een doel op openstaande poorten en probeert te achterhalen welke softwareversie erachter draait.', use:'Voorbeeld: <b>nmap -sV 192.168.1.10</b>'},
+{cmd:'nmap -A &lt;doel&gt;', desc:'Uitgebreide scan: combineert versiedetectie, besturingssysteemdetectie en standaardscripts.', use:'Grondiger maar ook trager en opvallender dan een gewone scan.'},
+{cmd:'nmap -p- &lt;doel&gt;', desc:'Scant alle 65.535 poorten in plaats van alleen de meest gangbare 1000.'},
+{cmd:'nmap --script vuln &lt;doel&gt;', desc:'Draait ingebouwde scripts die controleren op bekende, veelvoorkomende kwetsbaarheden.'},
+{cmd:'masscan -p1-65535 &lt;doel&gt;', desc:'Een zeer snelle poortscanner, geschikt voor het scannen van grote hoeveelheden IP-adressen.'},
+{cmd:'whatweb &lt;url&gt;', desc:'Herkent welke technologie een website gebruikt: CMS, framework, serversoftware.'},
+{cmd:'wafw00f &lt;url&gt;', desc:'Controleert of een website beschermd wordt door een Web Application Firewall (WAF) en welke.'},
+{cmd:'dirb / gobuster dir -u &lt;url&gt; -w &lt;lijst&gt;', desc:'Probeert verborgen mappen en bestanden op een webserver te vinden door een woordenlijst af te gaan.', use:'Voorbeeld: <b>gobuster dir -u https://voorbeeld.nl -w lijst.txt</b>'},
+{cmd:'whois &lt;domein&gt;', desc:'Toont registratiegegevens van een domeinnaam: eigenaar, registrar, aanmaakdatum.'},
+{cmd:'dig / nslookup &lt;domein&gt;', desc:'Zoekt DNS-informatie op, zoals het IP-adres achter een domeinnaam of mailservers.'},
+{cmd:'theHarvester -d &lt;domein&gt; -b all', desc:'Verzamelt automatisch openbare informatie zoals e-mailadressen en subdomeinen van een organisatie (OSINT).'},
+{cmd:'amass enum -d &lt;domein&gt;', desc:'Brengt op grote schaal alle subdomeinen van een domein in kaart.'}
+]},
+{title:'Netwerkanalyse', items:[
+{cmd:'ip a / ip route', desc:'Toont respectievelijk je netwerkinterfaces met IP-adressen, en de routetabel.'},
+{cmd:'ping &lt;host&gt;', desc:'Test of een host bereikbaar is door kleine testberichten te sturen.'},
+{cmd:'netstat -tulpn / ss -tulpn', desc:'Toont welke poorten open staan en welk proces daarbij hoort. ss is de moderne vervanger van netstat.'},
+{cmd:'tcpdump -i &lt;interface&gt;', desc:'Legt live netwerkverkeer vast op een netwerkinterface, rechtstreeks in de terminal.', use:'Voorbeeld: <b>tcpdump -i eth0</b>'},
+{cmd:'wireshark', desc:'Grafische tool om netwerkverkeer op te vangen en in detail te analyseren, pakket voor pakket.'},
+{cmd:'arp-scan -l', desc:'Vindt alle actieve apparaten op het lokale netwerksegment via ARP-verzoeken.'},
+{cmd:'netdiscover', desc:'Ontdekt passief of actief welke hosts actief zijn op het lokale netwerk.'},
+{cmd:'ettercap -T -i &lt;interface&gt;', desc:'Tool voor het analyseren en manipuleren van netwerkverkeer op een lokaal netwerk.', use:'Alleen gebruiken op je eigen netwerk — kan andermans verkeer onderscheppen.'},
+{cmd:'traceroute &lt;host&gt;', desc:'Toont elke tussenstap (router) die netwerkverkeer aflegt op weg naar een host.'}
+]},
+{title:'Wachtwoorden &amp; hashes (eigen labs)', items:[
+{cmd:'hashid &lt;hash&gt;', desc:'Probeert te herkennen om welk type hash-algoritme het gaat, op basis van lengte en formaat.'},
+{cmd:'john &lt;bestand&gt;', desc:'John the Ripper: probeert wachtwoord-hashes te kraken door ze te vergelijken met een woordenlijst.'},
+{cmd:'john --wordlist=rockyou.txt &lt;bestand&gt;', desc:'Kraakt hashes met de bekende, meegeleverde wachtwoordenlijst "rockyou.txt".', use:'Staat gecomprimeerd in /usr/share/wordlists/. Uitpakken met <b>sudo gunzip /usr/share/wordlists/rockyou.txt.gz</b>.'},
+{cmd:'hashcat -m &lt;type&gt; &lt;hash&gt; &lt;lijst&gt;', desc:'Kraakt hashes met behulp van de grafische kaart (GPU), veel sneller dan John bij grote lijsten.', use:'-m geeft het hash-type aan, bijvoorbeeld 0 voor MD5.'},
+{cmd:'hydra -l &lt;user&gt; -P &lt;lijst&gt; &lt;doel&gt; &lt;service&gt;', desc:'Probeert automatisch in te loggen op een dienst (zoals SSH of FTP) met een lijst wachtwoorden.', use:'Alleen op diensten die van jou zijn — dit is een brute-force-aanval.'},
+{cmd:'medusa -h &lt;doel&gt; -u &lt;user&gt; -P &lt;lijst&gt; -M &lt;service&gt;', desc:'Vergelijkbaar met hydra: test inloggegevens op een netwerkdienst.'},
+{cmd:'crunch &lt;min&gt; &lt;max&gt; &lt;tekens&gt;', desc:'Genereert een eigen woordenlijst op basis van een minimale/maximale lengte en toegestane tekens.', use:'Voorbeeld: <b>crunch 4 6 abc123</b>'},
+{cmd:'sha256sum / md5sum &lt;bestand&gt;', desc:'Berekent een hash van een bestand om de integriteit te controleren (is het bestand onveranderd?).'}
+]},
+{title:'Webapplicaties', items:[
+{cmd:'sqlmap -u &lt;url&gt; --batch', desc:'Test automatisch of een webpagina kwetsbaar is voor SQL-injectie en kan dit uitbuiten.', use:'Alleen gebruiken op je eigen webapplicatie of met schriftelijke toestemming.'},
+{cmd:'nikto -h &lt;url&gt;', desc:'Scant een webserver op bekende, veelvoorkomende beveiligingsproblemen en verouderde software.'},
+{cmd:'curl -I &lt;url&gt;', desc:'Vraagt alleen de HTTP-headers van een webpagina op, zonder de hele pagina te downloaden.'},
+{cmd:'curl -X POST -d "&lt;data&gt;" &lt;url&gt;', desc:'Stuurt een POST-verzoek met eigen data naar een webserver, bijvoorbeeld om een formulier te testen.'},
+{cmd:'burpsuite', desc:'Onderschept het verkeer tussen je browser en een website, zodat je verzoeken kunt bekijken en aanpassen.', use:'Dé standaardtool voor handmatig webapplicatie-onderzoek.'},
+{cmd:'zaproxy', desc:'OWASP ZAP: automatische scanner voor kwetsbaarheden in webapplicaties, met grafische interface.'},
+{cmd:'wpscan --url &lt;url&gt;', desc:'Scant specifiek WordPress-websites op kwetsbare plugins, thema\'s en instellingen.'},
+{cmd:'ffuf -u &lt;url&gt;/FUZZ -w &lt;lijst&gt;', desc:'Zeer snelle tool om verborgen paden, bestanden of parameters te vinden door een woordenlijst te proberen op de plek van "FUZZ".'}
+]},
+{title:'Draadloos', items:[
+{cmd:'iwconfig / airmon-ng', desc:'Toont wifi-interfaces; airmon-ng zet een wifi-kaart in "monitor mode" om al het verkeer op te vangen.'},
+{cmd:'airodump-ng &lt;interface&gt;', desc:'Scant en toont wifi-netwerken en verbonden apparaten in de buurt.'},
+{cmd:'aircrack-ng &lt;capture&gt; -w &lt;lijst&gt;', desc:'Probeert een opgevangen WPA/WPA2-handshake te kraken met een woordenlijst.', use:'Alleen op je eigen wifi-netwerk.'},
+{cmd:'reaver -i &lt;interface&gt; -b &lt;bssid&gt;', desc:'Test of een router kwetsbaar is via een zwakte in de WPS-functie.'}
+]},
+{title:'Exploitatie &amp; post-exploitatie (lab)', items:[
+{cmd:'msfconsole', desc:'Start het Metasploit Framework: een verzameling kant-en-klare exploits en hulpmiddelen voor het testen van kwetsbaarheden.'},
+{cmd:'searchsploit &lt;term&gt;', desc:'Doorzoekt een lokale database van bekende, gepubliceerde exploits op trefwoord.', use:'Voorbeeld: <b>searchsploit apache 2.4</b>'},
+{cmd:'nc -lvnp &lt;poort&gt;', desc:'Netcat: zet een luisterende verbinding op, vaak gebruikt om een testverbinding vanaf een kwetsbaar systeem te ontvangen.', use:'Alleen binnen een eigen lab-omgeving.'},
+{cmd:'msfvenom -p &lt;payload&gt; LHOST=&lt;ip&gt; LPORT=&lt;poort&gt;', desc:'Genereert een testpayload (klein programma) voor gebruik in een lab-omgeving.', use:'Nooit inzetten buiten een lab of zonder uitdrukkelijke toestemming.'},
+{cmd:'linpeas.sh / winpeas.exe', desc:'Scant een systeem automatisch op manieren om van een gewoon account naar meer rechten te escaleren (privilege escalation).', use:'Gebruik op eigen VM\'s om te leren welke misconfiguraties gevaarlijk zijn.'}
+]}
+],
+py: [
+{title:'Basis &amp; bestanden', items:[
+{cmd:"open('bestand.txt').read()", desc:'Opent en leest een tekstbestand volledig in als string.', use:"Voorbeeld: <b>with open('log.txt') as f: print(f.read())</b> sluit het bestand netjes af na gebruik."},
+{cmd:'import os', desc:'Module voor bestandssysteem-taken: mappen aanmaken, paden bouwen, bestanden opsommen.', use:"Voorbeeld: <b>os.listdir('.')</b> toont bestanden in de huidige map."},
+{cmd:'import sys', desc:'Geeft toegang tot argumenten waarmee het script is gestart en systeemfuncties.', use:'Voorbeeld: <b>sys.argv[1]</b> is het eerste argument achter de scriptnaam.'},
+{cmd:'import re', desc:'Module voor reguliere expressies: patronen zoeken in tekst, zoals e-mailadressen of IP-adressen.', use:"Voorbeeld: <b>re.findall(r'\\d+\\.\\d+\\.\\d+\\.\\d+', tekst)</b> vindt IP-adressen."},
+{cmd:'import subprocess', desc:'Laat je vanuit Python andere commando\'s (zoals nmap) uitvoeren en de uitvoer opvangen.', use:"Voorbeeld: <b>subprocess.run(['nmap','-sV','doel'], capture_output=True)</b>"},
+{cmd:'import argparse', desc:'Maakt het makkelijk om je script commandoregel-opties te geven, zoals -u voor een URL.', use:'Standaard in vrijwel elke serieuze security-tool die je zelf schrijft.'}
+]},
+{title:'Netwerk &amp; verkenning', items:[
+{cmd:'import socket', desc:'Basismodule om netwerkverbindingen te maken; hiermee bouw je een eigen simpele poortscanner.', use:'Voorbeeld: <b>socket.create_connection((host, poort), timeout=1)</b> test of een poort openstaat.'},
+{cmd:'import requests', desc:'Populaire externe library om HTTP-verzoeken te sturen (GET/POST) en webpagina\'s of API\'s te testen.', use:'Voorbeeld: <b>requests.get(url).status_code</b> geeft de HTTP-statuscode terug.'},
+{cmd:'from scapy.all import *', desc:'Krachtige library om zelf netwerkpakketten te bouwen, versturen en analyseren.', use:'Voorbeeld: <b>sr1(IP(dst=doel)/ICMP())</b> stuurt een eigen ping-pakket.'},
+{cmd:'import dns.resolver', desc:'Onderdeel van dnspython: DNS-records opzoeken vanuit een script.', use:"Voorbeeld: <b>dns.resolver.resolve('voorbeeld.nl','A')</b>"},
+{cmd:'import paramiko', desc:'Library om SSH-verbindingen te maken en te automatiseren vanuit Python.', use:'Handig om SSH-logins te scripten in een eigen lab.'}
+]},
+{title:'Wachtwoorden, hashes &amp; codering', items:[
+{cmd:'import hashlib', desc:'Berekent hashes zoals MD5 of SHA-256 van tekst of bestanden.', use:"Voorbeeld: <b>hashlib.sha256(b'tekst').hexdigest()</b>"},
+{cmd:'import base64', desc:'Codeert en decodeert Base64-tekst, zoals in Hackerslab level 2.', use:"Voorbeeld: <b>base64.b64decode('...').decode()</b>"},
+{cmd:'import itertools', desc:'Genereert combinaties van tekens, bijvoorbeeld voor het zelf bouwen van een brute-force woordenlijst.', use:"Voorbeeld: <b>itertools.product('abc', repeat=4)</b> maakt alle combinaties van 4 tekens."},
+{cmd:'for wachtwoord in open("lijst.txt"): ...', desc:'Simpel patroon om regel voor regel een woordenlijst te doorlopen en te vergelijken met een hash.', use:'Basis van een zelfgeschreven wachtwoordkraker.'},
+{cmd:'from cryptography.fernet import Fernet', desc:'Eenvoudige, veilige manier om tekst echt te versleutelen (in tegenstelling tot Base64).', use:'Voorbeeld: <b>Fernet.generate_key()</b> maakt een geheime sleutel aan.'}
+]},
+{title:'Webapplicaties &amp; automatisering', items:[
+{cmd:'from bs4 import BeautifulSoup', desc:'Haalt gestructureerde informatie uit HTML, bijvoorbeeld links of formuliervelden van een webpagina.', use:"Voorbeeld: <b>BeautifulSoup(html,'html.parser').find_all('a')</b>"},
+{cmd:'requests.post(url, data={...})', desc:'Stuurt formulierdata naar een webserver, bijvoorbeeld om een login-formulier te testen.', use:"Voorbeeld: <b>requests.post(url, data={'gebruiker':'admin','wachtwoord':pw})</b>"},
+{cmd:'import threading / concurrent.futures', desc:'Voert meerdere taken tegelijk uit, bijvoorbeeld om sneller meerdere poorten of paden te testen.', use:'Versnelt zelfgeschreven scanners aanzienlijk.'},
+{cmd:'import json', desc:'Leest en schrijft JSON-data, veelgebruikt formaat bij API\'s en scanresultaten.', use:'Voorbeeld: <b>json.loads(requests.get(url).text)</b>'}
+]},
+{title:'Kant-en-klare security-tools', items:[
+{cmd:'pip install python-nmap', desc:'Python-wrapper om nmap-scans aan te sturen en resultaten programmatisch te verwerken.', use:"Voorbeeld: <b>nmap.PortScanner().scan(doel,'22-443')</b>"},
+{cmd:'pip install impacket', desc:'Verzameling Python-modules voor het werken met Windows-netwerkprotocollen (SMB, Kerberos), veel gebruikt in AD-labs.'},
+{cmd:'pip install pwntools', desc:'Framework speciaal voor exploit-development en CTF\'s: bouwt payloads en communiceert met kwetsbare programma\'s.'},
+{cmd:'python3 -m http.server', desc:'Start direct een simpele webserver vanaf de huidige map, handig om bestanden tussen labmachines te delen.'}
+]}
+]
+};
+
+const root=document.getElementById('tabroot');
+function esc(s){return s}
+function renderTab(key){
+const groups=DATA[key];
+const h2label={ps:'Windows PowerShell',kali:'Kali Linux',py:'Python'}[key];
+let html='<div class="col '+key+' show"><h2>'+h2label+'</h2>';
+groups.forEach((g,gi)=>{
+html+='<details class="grp"'+(gi===0?' open':'')+'><summary>'+g.title+'</summary>';
+g.items.forEach((it,ii)=>{
+html+='<button class="rowbtn" data-t="'+key+'" data-g="'+gi+'" data-i="'+ii+'"><span class="cmdtxt">'+it.cmd+'</span><span class="chev">›</span></button>';
+});
+html+='</details>';
+});
+html+='</div>';
+return html;
+}
+function renderAll(){root.innerHTML=renderTab('ps')+renderTab('kali')+renderTab('py');bind()}
+function bind(){
+document.querySelectorAll('.rowbtn').forEach(b=>{
+b.addEventListener('click',()=>{
+const it=DATA[b.dataset.t][b.dataset.g].items[b.dataset.i];
+openPanel(it);
+});
+});
+}
+const ov=document.getElementById('ov');
+function openPanel(it){
+document.getElementById('panelCmd').innerHTML=it.cmd;
+document.getElementById('panelDesc').innerHTML=it.desc;
+const useEl=document.getElementById('panelUse'), lbl=document.getElementById('useLbl');
+if(it.use){useEl.innerHTML=it.use;useEl.style.display='';lbl.style.display=''}
+else{useEl.style.display='none';lbl.style.display='none'}
+ov.classList.add('show');
+document.getElementById('panelClose').focus();
+}
+function closePanel(){ov.classList.remove('show')}
+document.getElementById('panelClose').addEventListener('click',closePanel);
+ov.addEventListener('click',e=>{if(e.target===ov)closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+
+document.querySelectorAll('.tabs button').forEach(b=>{
+b.addEventListener('click',()=>{
+document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+b.classList.add('on');
+document.querySelectorAll('#tabroot .col').forEach(c=>c.classList.remove('show'));
+document.querySelector('#tabroot .col.'+b.dataset.t).classList.add('show');
+});
+});
+
+renderAll();
+</script>
+</body>
+</html>

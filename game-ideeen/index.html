@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game-ideeën generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: speels, snel, als een arcadekast in een snoepwinkel
+   IDEA: een gokkast met rollen die een game-cartridge uitspuugt
+   PICTURE: grote cartridge-kaart met vijf rollen die draaien, slotjes per rol
+   COLOUR and TYPE: knalgeel veld, zwarte inkt, blauwe knop, rode accent; Lilita One + Nunito
+   LAYOUT: titel klein boven, machine groot, daaronder keuzes en bewaarde ideeën */
+:root{color-scheme:light dark;--bg:light-dark(#ffcf1f,#17150e);--ink:light-dark(#16140f,#fff6d6);--card:light-dark(#fffdf4,#24211a);--line:light-dark(#16140f,#fff6d6);--blue:#2457ff;--red:#ff3b2f;--muted:light-dark(#5b5440,#c9bf9c);--slot:light-dark(#fff3b8,#2f2b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:26px;margin:0 0 12px}
+.sub{margin:0;color:var(--muted);font-weight:700}
+.machine{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.cart{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:8px 8px 0 var(--line);padding:clamp(16px,2.5vw,28px);position:relative;overflow:hidden}
+.cart::before{content:"";position:absolute;top:0;left:12%;right:12%;height:12px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 20px);opacity:.85}
+.title{font-family:"Lilita One",sans-serif;font-size:clamp(30px,4.6vw,52px);line-height:1.05;margin:14px 0 4px;text-wrap:balance;color:var(--blue)}
+:root[data-theme=dark] .title{color:#7d9bff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .title{color:#7d9bff}}
+.pitch{margin:0 0 16px;font-size:17px;font-weight:700}
+.reels{display:grid;gap:10px}
+.reel{display:grid;grid-template-columns:7.2em minmax(0,1fr) 44px;align-items:center;gap:10px;background:var(--slot);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+.reel b{font-size:13px;color:var(--muted)}
+.val{font-weight:800;font-size:17px;overflow:hidden}
+.val span{display:block}
+.spin .val span{animation:roll .35s ease-out}
+@keyframes roll{from{transform:translateY(-110%);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.spin .val span{animation:none}}
+.lock{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.lock[aria-pressed=true]{background:var(--red);color:#fff}
+.lock svg{width:20px;height:20px}
+.side{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px}
+.go{width:100%;min-height:72px;border:3px solid var(--line);border-radius:18px;background:var(--blue);color:#fff;font:400 30px "Lilita One",sans-serif;cursor:pointer;box-shadow:0 6px 0 var(--line);transition:transform .08s}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.label{font-weight:800;margin:0 0 8px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.btn:hover,.chip:hover,.lock:hover{filter:brightness(.95)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tip{margin:16px 0 0;padding:12px 14px;border-left:6px solid var(--red);background:var(--slot);border-radius:0 12px 12px 0;font-weight:700}
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.s{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.s h3{font:400 22px "Lilita One",sans-serif;margin:0 0 4px}
+.s p{margin:0 0 10px;font-size:15px}
+.empty{color:var(--ink);opacity:.8;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:820px){.machine{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.reel{grid-template-columns:minmax(0,1fr) 44px}.reel b{grid-column:1/-1;margin-bottom:-6px}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Game-ideeën generator</h1>
+  <p class="sub">Druk op de knop. Zet een slotje op wat je wilt houden.</p>
+
+  <div class="machine">
+    <section class="cart" id="cart" aria-live="polite">
+      <div class="title" id="title">—</div>
+      <p class="pitch" id="pitch"></p>
+      <div class="reels" id="reels"></div>
+      <p class="tip" id="tip"></p>
+    </section>
+
+    <aside class="side">
+      <button class="go" id="go">Draai!</button>
+      <div class="panel">
+        <p class="label">Platform</p>
+        <div class="chips" id="plat"></div>
+      </div>
+      <div class="panel">
+        <p class="label">Grootte</p>
+        <div class="chips" id="size"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="save">Bewaar idee</button>
+        <button class="btn" id="copy">Kopieer</button>
+        <button class="btn" id="unlock">Alle slotjes los</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<section class="band">
+  <h2>Bewaarde ideeën</h2>
+  <div class="saved" id="saved"></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const D={
+  genre:["Shooter","Obby (parkour)","Tycoon","Racegame","Survival","Horror","Tower defense","Simulator","Puzzelgame","Battle royale","Stealth","Platformer","Sport","Roleplay","Fighting game","Escape room"],
+  wereld:["onderwaterstad","ruimtestation","verlaten pretpark","neon-stad in de toekomst","jungle vol ruïnes","bevroren berg","snoepland","zombie-snelweg","middeleeuws kasteel","vulkaaneiland","school na middernacht","gigantische keuken (jij bent mini)","Minecraft-achtige blokwereld","woestijn met zandstormen","wolkeneiland","legerbasis"],
+  doel:["als eerste bij de finish komen","een ei stelen en wegrennen","je basis 10 golven verdedigen","de baas verslaan","zo rijk mogelijk worden","ontsnappen voor de tijd op is","alle verborgen items vinden","de laatste overlevende zijn","een stad bouwen","je team beschermen","het geheim van de wereld ontdekken","de meeste punten scoren in 3 minuten"],
+  twist:["de zwaartekracht draait elke 30 seconden om","je kunt alleen springen, niet lopen","de map wordt steeds kleiner","je wordt groter van elke munt","spelers kunnen van rol wisselen","het is altijd nacht en je hebt maar één zaklamp","elke ronde verandert de map","je huisdier vecht mee","je kunt de tijd 5 seconden terugspoelen","alles wat je aanraakt wordt lava","je kunt in vijanden veranderen","je moet hacken om deuren te openen"],
+  speler:["een robot","een ninja","een kip","een hacker","een soldaat","een piraat","een ei met beentjes","een astronaut","een spook","een kat","een tovenaar","een stuntrijder"]
+};
+const NAMES={first:["Super","Mega","Turbo","Ninja","Cyber","Galaxy","Shadow","Crazy","Hyper","Sky","Lava","Pixel"],last:["Rush","Escape","Wars","Run","Quest","Clash","Tycoon","Heist","Storm","Legends","Mayhem","Squad"]};
+const LBL={genre:"Genre",wereld:"Wereld",speler:"Jij bent",doel:"Doel",twist:"Twist"};
+const ORDER=["genre","wereld","speler","doel","twist"];
+const PLAT=["Roblox","Mobiel","PC","Minecraft"];
+const SIZE=["Klein (1 weekend)","Middel (een paar weken)","Groot project"];
+const TIPS={
+  "Roblox":"Begin in Roblox Studio met een simpele map en één script voor het doel. Zet scripts in ServerScriptService.",
+  "Mobiel":"Houd de knoppen groot en de besturing simpel: één duim om te bewegen, één om te springen of schieten.",
+  "PC":"Gebruik WASD en de muis. Maak eerst één level helemaal af voor je er meer bouwt.",
+  "Minecraft":"Bouw de map eerst in creative. Met commandblocks of een mod voeg je de regels toe."
+};
+const SIZETIP=["Maak alleen het doel en de twist. Geen menu's, geen winkel.","Voeg een puntentelling en 2 à 3 levels toe.","Plan het in stukken: eerst de kern, dan levels, dan een winkel en upgrades."];
+
+let cur={},locks={},plat="Roblox",size=0,saved=[];
+try{saved=JSON.parse(localStorage.getItem("gi_saved")||"[]");const s=JSON.parse(localStorage.getItem("gi_opts")||"{}");if(PLAT.includes(s.plat))plat=s.plat;if(s.size>=0&&s.size<3)size=s.size}catch(e){}
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const lockSvg=on=>on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+
+function roll(){
+  ORDER.forEach(k=>{if(!locks[k]||!cur[k])cur[k]=pick(D[k])});
+  if(!locks.naam||!cur.naam)cur.naam=pick(NAMES.first)+" "+pick(NAMES.last);
+  render(true);
+}
+function pitchText(c){return `Een ${c.genre.toLowerCase()} in een ${c.wereld}. Jij bent ${c.speler} en je doel is ${c.doel}. Maar: ${c.twist}.`}
+function render(anim){
+  const cart=$("cart");
+  cart.classList.remove("spin");void cart.offsetWidth;if(anim)cart.classList.add("spin");
+  $("title").textContent=cur.naam;
+  $("pitch").textContent=pitchText(cur);
+  $("reels").innerHTML=ORDER.map(k=>`<div class="reel"><b>${LBL[k]}</b><div class="val"><span>${esc(cur[k])}</span></div><button class="lock" data-k="${k}" aria-pressed="${!!locks[k]}" aria-label="Slotje ${LBL[k]}">${lockSvg(locks[k])}</button></div>`).join("");
+  $("tip").textContent="Bouwtip ("+plat+"): "+TIPS[plat]+" "+SIZETIP[size];
+}
+function chips(){
+  $("plat").innerHTML=PLAT.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${p===plat}">${p}</button>`).join("");
+  $("size").innerHTML=SIZE.map((s,i)=>`<button class="chip" data-s="${i}" aria-pressed="${i===size}">${s}</button>`).join("");
+}
+function store(){try{localStorage.setItem("gi_saved",JSON.stringify(saved));localStorage.setItem("gi_opts",JSON.stringify({plat,size}))}catch(e){}}
+function renderSaved(){
+  $("saved").innerHTML=saved.length?saved.map((s,i)=>`<div class="s"><h3>${esc(s.naam)}</h3><p>${esc(pitchText(s))}</p><p><b>${esc(s.plat)}</b></p><div class="row"><button class="btn" data-load="${i}">Openen</button><button class="btn" data-del="${i}">Weg</button></div></div>`).join(""):'<p class="empty">Nog niks bewaard. Vind je een idee goed? Druk op "Bewaar idee".</p>';
+}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1600)}
+
+$("go").addEventListener("click",roll);
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body){e.preventDefault();roll()}});
+$("reels").addEventListener("click",e=>{const b=e.target.closest(".lock");if(!b)return;const k=b.dataset.k;locks[k]=!locks[k];render(false)});
+$("plat").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;plat=b.dataset.p;chips();render(false);store()});
+$("size").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;size=+b.dataset.s;chips();render(false);store()});
+$("unlock").addEventListener("click",()=>{locks={};render(false)});
+$("save").addEventListener("click",()=>{saved.unshift({...cur,plat});saved=saved.slice(0,30);store();renderSaved();toast("Bewaard")});
+$("copy").addEventListener("click",()=>{const t=cur.naam+"\n"+pitchText(cur)+"\nPlatform: "+plat;navigator.clipboard.writeText(t).then(()=>toast("Gekopieerd"),()=>toast("Kopiëren lukte niet"))});
+$("saved").addEventListener("click",e=>{const l=e.target.closest("[data-load]"),d=e.target.closest("[data-del]");
+  if(l){const s=saved[+l.dataset.load];ORDER.forEach(k=>cur[k]=s[k]);cur.naam=s.naam;plat=s.plat;chips();render(true);window.scrollTo({top:0,behavior:"smooth"})}
+  if(d){saved.splice(+d.dataset.del,1);store();renderSaved()}});
+
+chips();roll();renderSaved();
+}
+</script>
+</body>
+</html>

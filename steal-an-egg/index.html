@@ -1,0 +1,363 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Steal an Egg Gids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: speelgids als een Roblox-lobby — noppen-groene kop, bruin geblokte rand, kaarten per biome, tabs voor de pets */
+:root {
+  --bg: #f3f6ee;
+  --panel: #ffffff;
+  --fg: #1f2a1b;
+  --muted: #5d6b55;
+  --line: #d9e2cf;
+  --stud: #5fcd37;
+  --stud-dark: #3f9f22;
+  --brick-a: #cd8755;
+  --brick-b: #b47346;
+  --accent: #e8452c;
+  --chip: #eef3e6;
+  --font-display: "Luckiest Guy", "Arial Black", Impact, sans-serif;
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --common: #8f8f8f; --uncommon: #3fae3f; --rare: #2f7fe0; --epic: #9b45e6; --legendary: #e0a400;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a12; --panel: #1d251a; --fg: #e9f1e2; --muted: #a4b39a; --line: #2f3a2a;
+    --chip: #263022; --accent: #ff6a50; color-scheme: dark;
+    --common: #b5b5b5; --uncommon: #6ad46a; --rare: #64a8ff; --epic: #bf83ff; --legendary: #ffc93a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a12; --panel: #1d251a; --fg: #e9f1e2; --muted: #a4b39a; --line: #2f3a2a;
+  --chip: #263022; --accent: #ff6a50; color-scheme: dark;
+  --common: #b5b5b5; --uncommon: #6ad46a; --rare: #64a8ff; --epic: #bf83ff; --legendary: #ffc93a;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; padding-block: 0 64px; }
+
+/* kop: groene noppenvloer met geblokte muur erboven */
+.hero {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.22) 0 22%, transparent 24%) 0 0 / 18px 18px,
+    linear-gradient(var(--stud), var(--stud-dark));
+  border-bottom: 10px solid;
+  border-image: repeating-linear-gradient(90deg, var(--brick-a) 0 28px, var(--brick-b) 28px 56px) 10;
+  color: #fff;
+  padding-block: 40px 34px;
+}
+.hero .wrap { padding-block: 0; }
+.hero h1 {
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(2.4rem, 7vw, 4.4rem);
+  line-height: 1; margin: 0; letter-spacing: .02em; text-wrap: balance;
+  -webkit-text-stroke: 2px #17320e; paint-order: stroke fill; text-shadow: 0 4px 0 #17320e;
+}
+.hero p { margin: 14px 0 0; max-width: 60ch; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.toc a {
+  font-family: var(--font-display); color: #fff; text-decoration: none; font-size: 1rem; letter-spacing: .03em;
+  background: rgba(23,50,14,.55); padding: 6px 12px; border-radius: 8px; border: 2px solid rgba(255,255,255,.35);
+}
+.toc a:hover, .toc a:focus-visible { background: rgba(23,50,14,.85); outline: none; }
+
+h2 {
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: .02em;
+  margin: 48px 0 6px; text-wrap: balance;
+}
+.lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+
+/* biome-kaarten */
+.biomes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.biome {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column; min-width: 0; cursor: pointer; text-align: left; padding: 0;
+  font: inherit; color: inherit;
+}
+.biome:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.biome[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.swatch { height: 46px; display: grid; grid-template-rows: 1fr 14px; }
+.swatch .wall { background: repeating-linear-gradient(90deg, var(--wa) 0 14px, var(--wb) 14px 28px); }
+.swatch .floor { background: var(--fl); }
+.biome .body { padding: 10px 12px 12px; display: grid; gap: 4px; }
+.biome .num { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); letter-spacing: .08em; }
+.biome h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; margin: 0; letter-spacing: .02em; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .9rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.decor { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+/* pets-tabel */
+.petpanel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-top: 16px; overflow: hidden; }
+.petpanel header { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.petpanel header h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; margin: 0; }
+.petpanel header span { color: var(--muted); font-size: .92rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+td.num, th.num { text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+.rar { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.rar::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: currentColor; }
+.r1 { color: var(--common); } .r2 { color: var(--uncommon); } .r3 { color: var(--rare); } .r4 { color: var(--epic); } .r5 { color: var(--legendary); } .r6 { color: #ff3c8c; } .r7 { color: #3fd9c8; }
+.bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--stud); vertical-align: middle; margin-right: 8px; }
+.model { color: var(--muted); font-size: .85rem; }
+
+/* kleine lijsten in twee kolommen */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; margin: 0 0 8px; letter-spacing: .02em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--chip); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; min-width: 120px; }
+.chip b { font-size: 1rem; }
+.chip small { color: var(--muted); }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.2); }
+
+/* commands */
+.cmds { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.cmd { display: grid; grid-template-columns: minmax(0, 15ch) 1fr; gap: 2px 12px; font-size: .92rem; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.cmd:last-child { border-bottom: 0; }
+code { font-family: var(--font-mono); font-size: .85em; background: var(--chip); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.cmd code { justify-self: start; }
+.search { width: 100%; max-width: 420px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; margin-bottom: 14px; }
+.search:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.note { color: var(--muted); font-size: .9rem; margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) { .biome { transition: transform .12s; } .biome:hover { transform: translateY(-2px); } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Steal an Egg Gids</h1>
+    <p>Alles uit het spel op één plek: de 14 biomes met hun bewakers, alle 110 pets, mutaties, de treadmill, rollen en de admin-commands.</p>
+    <nav class="toc" aria-label="Inhoud">
+      <a href="#biomes">Biomes</a><a href="#pets">Pets</a><a href="#mutaties">Mutaties</a>
+      <a href="#treadmill">Treadmill</a><a href="#nieuw">Pen &amp; ruilen</a><a href="#rollen">Rollen</a><a href="#weer">Weer</a><a href="#commands">Commands</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="biomes">
+    <h2>Biomes</h2>
+    <p class="lead">Ze liggen achter elkaar in de gang, vanaf de rode lijn bij de bases. Met de benodigde speed loop je net iets harder dan de bewaker. Klik op een biome om de pets te zien.</p>
+    <div class="biomes" id="biomeGrid"></div>
+  </section>
+
+  <section id="pets">
+    <h2>Pets</h2>
+    <p class="lead">Kans = hoe vaak dit ei in een nest verschijnt. Geld per seconde = inkomen van het biome × zeldzaamheid, zonder mutatie.</p>
+    <div class="petpanel">
+      <header><h3 id="petTitle">Forest</h3><span id="petSub"></span></header>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Pet</th><th>Zeldzaamheid</th><th>Kans</th><th class="num">$ / sec</th><th class="num">Uitbroeden</th><th>Model</th></tr></thead>
+          <tbody id="petRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="mutaties">
+    <h2>Zeldzaamheid en mutaties</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Zeldzaamheid</h3>
+        <div class="chips" id="rarities"></div>
+        <p class="note">Zeldzame eieren zijn groter, hebben neon-stippen (Epic en Legendary) en maken je tot 12% trager als je ze draagt. Legendary pets glinsteren.</p>
+      </div>
+      <div class="card">
+        <h3>Mutaties</h3>
+        <div class="chips" id="mutations"></div>
+        <p class="note">Mutaties krijg je tijdens weer-events en Admin Abuse. Ze blijven bewaard: een Rainbow-ei wordt een Rainbow-pet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="treadmill">
+    <h2>Treadmill</h2>
+    <p class="lead">Ga op je treadmill staan om speed te krijgen. Elk level heeft een eigen kleur en naam.</p>
+    <div class="card scroll" style="padding:0">
+      <table>
+        <thead><tr><th>Level</th><th>Thema</th><th class="num">Speed / sec</th><th class="num">Upgrade kost</th></tr></thead>
+        <tbody id="treadRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="nieuw">
+    <h2>Pen, ruilen en leaderboards</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Upgrade Pen</h3>
+        <p>Via het gele bord bij je pen of de Shop. Elk level geeft 1 nestje en 5 pet-plekken erbij, tot 12 nestjes en 50 pets. Grijze nestjes zijn nog op slot.</p>
+        <table>
+          <thead><tr><th>Level</th><th class="num">Nestjes</th><th class="num">Pets</th><th class="num">Upgrade kost</th></tr></thead>
+          <tbody id="penRows"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Ruilen (Trade)</h3>
+        <p>Klik op de oranje Trade-knop en kies een speler. Die krijgt een verzoek met Accept of Decline. Daarna kies je allebei pets (max 9) en drukken jullie op Ready. Na 3 seconden wordt er geruild. Verandert iemand iets, dan gaat Ready weer uit.</p>
+        <h3>Leaderboards</h3>
+        <p>Twee borden naast de spawn: Top 10 Richest en Top 10 Fastest van alle servers, elke minuut bijgewerkt. Spelers met <code>;inf</code> of <code>;infalways</code> tellen niet mee. In Studio zie je alleen je eigen server.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rollen">
+    <h2>Rollen en hacken</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Programmer en Hacker</h3>
+        <p>Elk ei in een nest hoort bij één rol: een <b style="color:#3c96ff">blauwe</b> ring voor Programmers, een <b style="color:#28b84e">groene</b> ring voor Hackers. Je kunt alleen eieren van je eigen rol pakken. Wisselen kan met de rolknop links.</p>
+      </div>
+      <div class="card">
+        <h3>Hacker-typen</h3>
+        <p>Pak je een ei, dan typ je code: willekeurige toetsen op pc, de <b>TYPE!</b>-knop op mobiel. Binnen 8 seconden klaar = speed-boost tot <b>2×</b>, 15 seconden lang. Hack Inputs en Program Inputs (HACK SHOP / PROGRAM SHOP in de lobby) maken elke toets sterker.</p>
+      </div>
+      <div class="card">
+        <h3>Gokautomaten</h3>
+        <p>Achter de spawn staan 3 gokautomaten. <b>Hackers</b> hacken ze (F) en moeten 15 seconden in de buurt blijven. <b>Programmers</b> krijgen een alarm en kunnen de hack stoppen (E) of met de <b>FIREWALL</b>-knop alle Hackers 3 seconden bevriezen. Wie wint krijgt ongeveer een minuut van zijn inkomen.</p>
+      </div>
+      <div class="card">
+        <h3>Over de rode lijn</h3>
+        <p>Loop je met een ei terug over de rode lijn, dan is het veilig en komt het als <b>Eggs x3</b> in je hotbar. In je basis gaat het vanzelf in je pen.</p>
+      </div>
+      <div class="card">
+        <h3>Stelen</h3>
+        <p>Steel eieren uit andermans pen, pets uit hun garden of het ei boven iemands hoofd (E). Sla dragers met je <b>Bat</b>. Zet je basis 60 seconden op slot met de rode knop.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="weer">
+    <h2>Weer-events</h2>
+    <p class="lead">Start met <code>;weather &lt;naam&gt; [minuten]</code> of automatisch tijdens <code>;abuse</code>.</p>
+    <div class="chips" id="weathers"></div>
+  </section>
+
+  <section id="commands">
+    <h2>Admin-commands</h2>
+    <p class="lead">Open het paneel met <code>;</code> of de rode ADMIN-knop. Bij &lt;speler&gt; kun je ook <code>me</code>, <code>all</code> of <code>others</code> gebruiken. Bedragen mogen als 1K, 5M, 2B.</p>
+    <label for="cmdSearch" class="note" style="display:block;margin:0 0 6px">Zoek een command</label>
+    <input class="search" id="cmdSearch" type="search" placeholder="bijv. egg, fly, rainbow">
+    <div class="cmds" id="cmdGroups"></div>
+  </section>
+</main>
+
+<script>
+const R = ["", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Divine"];
+const RMULT = [0, 1, 2, 4, 8, 20, 60, 250];
+const fmt = n => n >= 1e12 ? +(n / 1e12).toFixed(1) + "T" : n >= 1e9 ? +(n / 1e9).toFixed(1) + "B" : n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : n >= 1e3 ? +(n / 1e3).toFixed(1) + "K" : String(n);
+const time = s => s >= 60 ? Math.floor(s / 60) + "m " + String(Math.round(s % 60)).padStart(2, "0") + "s" : Math.round(s) + "s";
+
+// [naam, zeldzaamheid, kans, model]
+const BIOMES = [
+  { name: "Forest", speed: 0, guard: "Chicken", gs: 13.6, inc: 1, hatch: 20, fl: "#5fcd37", wa: "#cd8755", wb: "#b47346", decor: "Blokkerige struiken, hoog gras, bloemen",
+    pets: [["Chicken",1,40,"vogel"],["Dog",1,25,"viervoeter"],["Bird",2,15,"vogel"],["Owl",3,10,"vogel"],["Raccoon",3,6,"viervoeter"],["Fox",4,3,"viervoeter"],["Stag",5,1,"viervoeter"],["Ancient Oak Owl",6,0.4,"vogel"],["Celestial Stag",7,0.1,"viervoeter"]] },
+  { name: "Lake", speed: 900, guard: "Swan", gs: 38.7, inc: 6, hatch: 45, fl: "#5fcd37", wa: "#cd8755", wb: "#b47346", decor: "Vijvers met waterlelies en riet",
+    pets: [["Frog",1,40,"kikker"],["Duckling",1,25,"vogel"],["Turtle",2,15,"schildpad"],["Swan",3,10,"vogel"],["Axolotl",4,7,"kikker"],["Leviathan",5,3,"slang"],["Crystal Koi",6,0.4,"vis"],["Tidal Serpent King",7,0.1,"slang"]] },
+  { name: "Desert", speed: 1e4, guard: "Scorpion", gs: 47.6, inc: 30, hatch: 90, fl: "#ebd296", wa: "#e6cd8c", wb: "#d2b676", decor: "Cactussen, ruïnes, palmbomen, piramide",
+    pets: [["Jerboa",1,40,"viervoeter"],["Fennec",1,25,"viervoeter"],["Camel",2,15,"viervoeter"],["Snake",3,10,"slang"],["Sand Spider",4,7,"spin"],["Royal Sphinx",5,3,"viervoeter"],["Mirage Scarab",6,0.4,"spin"],["Pharaoh's Phoenix",7,0.1,"vogel"]] },
+  { name: "Jungle", speed: 4e4, guard: "Tiger", gs: 52.7, inc: 150, hatch: 120, fl: "#46aa32", wa: "#cd8755", wb: "#b47346", decor: "Hoge bomen met lianen, vijvers, varens",
+    pets: [["Toucan",1,40,"vogel"],["Chimpanzee",1,25,"rechtop"],["Crocodile",2,15,"viervoeter"],["Gorilla",3,10,"rechtop"],["Spider",3,6,"spin"],["Tiger",4,3,"viervoeter"],["King Snake",5,1,"slang"],["Emerald Jaguar",6,0.4,"viervoeter"],["Vine Titan",7,0.1,"rechtop"]] },
+  { name: "Snow", speed: 1.7e5, guard: "Yeti", gs: 58, inc: 700, hatch: 150, fl: "#f0f5fa", wa: "#e1ebf5", wb: "#c8d7eb", decor: "Dennen met sneeuw, sneeuwpoppen, ijs",
+    pets: [["Penguin",1,40,"vogel"],["Walrus",1,25,"viervoeter"],["Polar Bear",2,15,"viervoeter"],["Sabertooth",3,10,"viervoeter"],["Mammoth",4,7,"viervoeter"],["Ice Dragon",5,3,"draak"],["Frostbite Wolf",6,0.4,"viervoeter"],["Aurora Dragon",7,0.1,"draak"]] },
+  { name: "Volcano", speed: 7e5, guard: "Cerberus", gs: 63.3, inc: 3500, hatch: 180, fl: "#3c3a3e", wa: "#4b484e", wb: "#37343a", decor: "Lavaplassen, lava op de muren, dode bomen",
+    pets: [["Lava Gecko",1,40,"viervoeter"],["Lava Frog",1,25,"kikker"],["Flaming Bull",2,15,"viervoeter"],["Lava Iguana",3,10,"viervoeter"],["Cerberus",4,7,"3 koppen"],["Phoenix",5,2,"vogel"],["Lava Dragon",5,1,"draak"],["Magma Golem",6,0.4,"rechtop"],["Infernal Phoenix",7,0.1,"vogel"]] },
+  { name: "Abyss Ocean", speed: 2.5e6, guard: "Beluga Whale", gs: 68, inc: 18000, hatch: 210, fl: "#285ac8", wa: "#2d55b9", wb: "#1e41a0", decor: "Zandeilanden, zeewier, koraal",
+    pets: [["Parrotfish",1,40,"vis"],["Swordfish",1,25,"vis"],["Shark",2,15,"vis"],["Orca",3,10,"walvis"],["Whale Shark",4,6,"vis"],["Kraken",5,3,"slang"],["Beluga Whale",5,1,"walvis"],["Abyssal Angler",6,0.4,"vis"],["Leviathan Prime",7,0.1,"slang"]] },
+  { name: "Prehistoric", speed: 1.7e7, guard: "T-Rex", gs: 75, inc: 9e4, hatch: 240, fl: "#96a05a", wa: "#c8a56e", wb: "#b4915f", decor: "Reuzenribben, vulkaantje, varens",
+    pets: [["Dodo",1,40,"vogel"],["Pterodactyl",1,25,"vogel"],["Ankylosaurus",2,15,"schild"],["Triceratops",3,10,"viervoeter"],["Bronto",4,6,"lange nek"],["T-Rex",5,3,"T-Rex"],["Mosasaurus",5,1,"zeedino"],["Amber Raptor",6,0.4,"T-Rex"],["Primal Titanosaur",7,0.1,"lange nek"]] },
+  { name: "Cosmic", speed: 3e8, guard: "Skeleton Boss", gs: 85.6, inc: 5e5, hatch: 270, fl: "#231446", wa: "#321e64", wb: "#1e1446", decor: "Sterren, zwevende planeten, kristallen",
+    pets: [["Centipede",1,40,"slang"],["Cosmic Gecko",1,25,"viervoeter"],["Cosmic Gorilla",2,15,"rechtop"],["Unicorn",3,10,"viervoeter"],["Cosmic Dragon",4,7,"draak"],["Lunar Dragon",5,3,"draak"],["Nebula Whale",6,0.4,"walvis"],["Galaxy Emperor",7,0.1,"rechtop"]] },
+  { name: "Cherry Blossom", speed: 1e9, guard: "Oni Tiger", gs: 90.1, inc: 2.5e6, hatch: 300, fl: "#82cd64", wa: "#ffbed7", wb: "#f0a5c3", decor: "Kersenbomen, rode poort, lantaarns",
+    pets: [["Crane",1,40,"vogel"],["Salamander",1,25,"kikker"],["Red Panda",2,15,"viervoeter"],["Koi",3,10,"vis"],["Snowy Owl",4,6,"vogel"],["Spirit Stag",4,3,"viervoeter"],["Oni Tiger",5,1,"viervoeter"],["Sakura Kitsune",6,0.4,"viervoeter"],["Spirit Dragon",7,0.1,"draak"]] },
+  { name: "Titan Temple", speed: 5e9, guard: "Stone Titan", gs: 96, inc: 1.2e7, hatch: 330, fl: "#afa58c", wa: "#a0967d", wb: "#877d69", decor: "Zuilen, reuzen-hoofden, vuurschalen, tempeltrap",
+    pets: [["Stone Gargoyle",1,40,"vogel"],["Temple Monkey",1,25,"rechtop"],["Golden Ram",2,15,"viervoeter"],["Titan Turtle",3,10,"schildpad"],["Colossus",4,7,"rechtop"],["Titan King",5,3,"rechtop"],["Atlas Lion",6,0.4,"viervoeter"],["Titan Overlord",7,0.1,"rechtop"]] },
+  { name: "Angels & Demons", speed: 2.5e10, guard: "Fallen Angel", gs: 101.9, inc: 6e7, hatch: 360, fl: "#ebebf5", wa: "#f0f0fa", wb: "#461419", decor: "Links wolken en halo's, rechts lava en stekels",
+    pets: [["Cherub",1,40,"vogel"],["Imp",1,25,"viervoeter"],["Halo Cat",2,15,"viervoeter"],["Hellhound",3,10,"viervoeter"],["Seraph",4,7,"vogel"],["Archdemon",5,3,"rechtop"],["Fallen Angel",6,0.4,"rechtop"],["Celestial Archangel",7,0.1,"vogel"]] },
+  { name: "Enchanted Forest", speed: 1.5e11, guard: "Forest Guardian", gs: 108.5, inc: 3e8, hatch: 390, fl: "#28785a", wa: "#3c5a82", wb: "#2d4669", decor: "Gloeiende paddenstoelen, vuurvliegjes, toverbomen",
+    pets: [["Glow Bunny",1,40,"viervoeter"],["Fairy Moth",1,25,"vogel"],["Mushroom Frog",2,15,"kikker"],["Crystal Deer",3,10,"viervoeter"],["Unicorn Foal",4,7,"viervoeter"],["Treant",5,3,"rechtop"],["Moonlight Stag",6,0.4,"viervoeter"],["Enchanted Phoenix",7,0.1,"vogel"]] },
+  { name: "Spirit World", speed: 1e12, guard: "Spirit Wolf", gs: 115.6, inc: 1.5e9, hatch: 420, fl: "#191e32", wa: "#232846", wb: "#191e37", decor: "Geest-bollen, lantaarns, cyaan kristallen",
+    pets: [["Spirit Fox",1,40,"viervoeter"],["Lantern Owl",1,25,"vogel"],["Ghost Koi",2,15,"vis"],["Spirit Bear",3,10,"viervoeter"],["Nine-Tail Fox",4,7,"viervoeter"],["Spirit Guardian",5,3,"rechtop"],["Soul Dragon",6,0.4,"draak"],["Eternal Spirit",7,0.1,"rechtop"]] },
+];
+const walk = s => Math.round(16 + 10 * Math.log10(1 + s));
+
+const grid = document.getElementById("biomeGrid");
+BIOMES.forEach((b, i) => {
+  const el = document.createElement("button");
+  el.className = "biome";
+  el.type = "button";
+  el.setAttribute("aria-pressed", i === 0);
+  el.style.setProperty("--fl", b.fl); el.style.setProperty("--wa", b.wa); el.style.setProperty("--wb", b.wb);
+  el.innerHTML = `<div class="swatch" aria-hidden="true"><div class="wall"></div><div class="floor"></div></div>
+    <div class="body"><span class="num">BIOME ${String(i + 1).padStart(2, "0")}</span><h3>${b.name}</h3>
+    <dl class="kv"><dt>Speed nodig</dt><dd>${fmt(b.speed)}</dd><dt>Bewaker</dt><dd>${b.guard}</dd>
+    <dt>Jouw / bewaker</dt><dd>${walk(b.speed)} / ${b.gs}</dd><dt>Pets</dt><dd>${b.pets.length}</dd></dl>
+    <div class="decor">${b.decor}</div></div>`;
+  el.addEventListener("click", () => { showPets(i); document.getElementById("pets").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  grid.appendChild(el);
+});
+
+function showPets(i) {
+  const b = BIOMES[i];
+  grid.querySelectorAll(".biome").forEach((el, j) => el.setAttribute("aria-pressed", j === i));
+  document.getElementById("petTitle").textContent = b.name;
+  document.getElementById("petSub").textContent = `Bewaker: ${b.guard} · speed ${fmt(b.speed)}+ · inkomen ×${fmt(b.inc)}`;
+  document.getElementById("petRows").innerHTML = b.pets.map(([n, r, c, m]) => `<tr>
+    <td><b>${n}</b></td><td><span class="rar r${r}">${R[r]}</span></td>
+    <td><span class="bar" style="width:${c * 1.6}px"></span>${c}%</td>
+    <td class="num">$${fmt(b.inc * RMULT[r])}</td><td class="num">${time(b.hatch * (1 + 0.25 * (r - 1)))}</td>
+    <td class="model">${m}</td></tr>`).join("");
+}
+showPets(0);
+
+document.getElementById("rarities").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(r =>
+  `<div class="chip"><b class="rar r${r}">${R[r]}</b><small>×${RMULT[r]} geld</small></div>`).join("");
+document.getElementById("mutations").innerHTML = [["Gold", "#ffc828", 2], ["Diamond", "#78e6ff", 3], ["Rainbow", "linear-gradient(90deg,#ff4646,#ffaa28,#fff03c,#50e65a,#46aaff,#aa5aff)", 5], ["Galaxy", "#823cff", 10]]
+  .map(([n, c, m]) => `<div class="chip"><b><span class="dot" style="background:${c}"></span>${n}</b><small>×${m} geld</small></div>`).join("");
+
+const THEMES = ["Basic", "Programmer", "Hacker", "Celebrity", "Demonic", "Angelic", "Cosmic"];
+document.getElementById("treadRows").innerHTML = Array.from({ length: 15 }, (_, i) => i + 1).map(l =>
+  `<tr><td>${l}</td><td>${THEMES[Math.min(l, THEMES.length) - 1]}</td><td class="num">+${fmt(3 ** l)}</td><td class="num">$${fmt(Math.floor(25 * 3 ** (l - 1)))}</td></tr>`).join("");
+
+document.getElementById("penRows").innerHTML = Array.from({ length: 7 }, (_, i) => i + 1).map(l =>
+  `<tr><td>${l}</td><td class="num">${5 + l}</td><td class="num">${15 + 5 * l}</td><td class="num">${l < 7 ? "$" + fmt(Math.floor(500 * 8 ** (l - 1))) : "MAX"}</td></tr>`).join("");
+
+document.getElementById("weathers").innerHTML = [
+  ["gold", "Gold Rush", "60% van de eieren wordt Gold"], ["diamond", "Diamond Storm", "50% Diamond"],
+  ["rainbow", "Rainbow Weather", "50% Rainbow"], ["galaxy", "Galaxy Night", "35% Galaxy"],
+  ["eggrain", "Egg Rain", "eieren vallen uit de lucht in de lobby"], ["meteor", "Meteor Shower", "meteorieten met eieren, soms Galaxy"],
+].map(([k, t, d]) => `<div class="chip"><b>${t}</b><small><code>;weather ${k}</code> · ${d}</small></div>`).join("");
+
+const CMDS = {
+  "Geld en data": [["money", "<speler> <bedrag>", "geld geven"], ["speed", "<speler> <getal>", "speed instellen"], ["treadmill", "<speler> <level>", "treadmill-level"], ["penlevel", "<speler> <1-7>", "pen-level (nestjes en pets)"],["inputs", "<speler> hack|program <level>", "Hack/Program Inputs"], ["stats", "<speler>", "data bekijken"], ["reset", "<speler>", "data resetten"], ["clearpets / clearinv", "<speler>", "pets of inventory leeg"]],
+  "Eieren en pets": [["egg", "<speler> <biome> [pet] [mutatie]", "ei in de inventory"], ["pet", "<speler> <biome> [pet] [mutatie]", "pet in de garden"], ["spawnegg", "<biome> [pet] [mutatie]", "ei voor je neus"], ["spawnall", "<pet|rarity> [mutatie]", "alle nesten vullen"], ["spawneggs", "", "lege nesten vullen"], ["hatch", "<speler>", "pen direct uitbroeden"], ["role", "<speler> Hacker|Programmer", "rol zetten"]],
+  "Admin Abuse": [["abuse", "[minuten|off]", "het grote event"], ["weather", "<naam|clear> [minuten]", "weer-event"], ["luck", "<x> [minuten]", "meer kans op zeldzaam"], ["income", "<x> [minuten]", "meer geld"], ["treadmillboost", "<x> [minuten]", "snellere treadmill"], ["guardians", "on|off", "bewakers aan/uit"], ["jackpot", "[x] [minuten]", "gokautomaten geven meer"], ["global", "<command>", "in alle servers"]],
+  "Fun": [["rocket / fling / nuke", "<speler>", "de lucht in"], ["ragdoll / sit", "<speler>", "omvallen / zitten"], ["balloon", "<speler>", "ballonhoofd"], ["jail", "<speler> [sec]", "kooi"], ["jumpscare", "<speler>", "BOO!"], ["inverse / nightvision", "<speler>", "scherm-effecten"], ["morph / unmorph", "<speler> [biome] [pet]", "in een pet veranderen"], ["tiny / giant / size", "<speler> [x]", "groot of klein"], ["fire / sparkles / smoke", "<speler>", "effecten (un… = uit)"], ["spin / invisible / confetti", "<speler>", "nog meer fun"], ["explode", "<speler>", "boem"]],
+  "Bewegen": [["fly / unfly", "<speler>", "vliegen"], ["noclip / clip", "<speler>", "door muren"], ["god / ungod", "<speler>", "onsterfelijk"], ["walkspeed / jump", "<speler> <n>", "lopen/springen"], ["tp", "<speler> <biome|base|speler>", "teleporteren"], ["bring / goto", "<speler>", "halen / gaan"], ["freeze / unfreeze", "<speler>", "vastzetten"], ["boost", "<speler> <x>", "30s speed-boost"], ["kill / heal / respawn / refresh", "<speler>", "leven"], ["view / unview", "<speler>", "meekijken"]],
+  "Uiterlijk": [["bighead / tall / fat / thin / normal", "<speler> [x]", "lichaam vervormen"], ["paint", "<speler> <kleur>", "karakter verven"], ["rainbowbody", "<speler> [sec]", "regenboog-karakter"], ["neon / gold / ghost", "<speler>", "materiaal"], ["ff / light / trail", "<speler>", "forcefield, licht, regenboog-spoor (un… = uit)"], ["tag / untag", "<speler> <tekst>", "naambordje boven je hoofd"], ["clone", "<speler>", "standbeeld van iemand"]],
+  "Grappig": [["dance / dance2 / dance3", "<speler>", "dansen"], ["wave / cheer / laugh / point", "<speler>", "emotes"], ["launch / bounce / trip", "<speler>", "omhoog, stuiteren, struikelen"], ["blind / shake", "<speler> [sec]", "zwart scherm / trillen"], ["swap", "<speler1> <speler2>", "plekken wisselen"], ["fireworks / party", "[aantal|sec]", "vuurwerk / feest"]],
+  "Extra": [["giveall", "<bedrag>", "iedereen geld"], ["fillpen", "<speler> [biome]", "pen vol eieren"], ["maxtreadmill", "<speler>", "treadmill level 15"], ["mutate", "<speler> <mutatie|none>", "alle pets een mutatie"], ["guardianspeed", "<x>", "bewakers sneller/trager"], ["fog / nofog", "[0-1]", "mist"], ["tint / untint", "<kleur>", "lucht kleuren"], ["brightness", "<n>", "helderheid"], ["music / stopmusic", "<sound id>", "muziek"], ["players / admins", "", "wie is er online"], ["pm / warn", "<speler> <tekst>", "privébericht / waarschuwing"], ["clear", "", "admin-spul opruimen"]],
+  "Tools en hoeden": [["sword", "<speler>", "zwaard (30 schade)"], ["hammer", "<speler>", "hamer die mensen wegslaat"], ["speedcoil / gravitycoil", "<speler>", "1.6× sneller / superhoog springen"], ["removetools", "<speler>", "admin-tools weg"], ["crown / halo / horns", "<speler>", "hoed op je hoofd (;unhat = weg)"], ["petfollow / unpetfollow", "<speler> <biome> [pet]", "pet die meezweeft"], ["spotlight / unspotlight", "<speler>", "lichtstraal"], ["slap", "<speler>", "klap 👋"]],
+  "Events": [["earthquake", "[sec]", "aardbeving"], ["tornado", "[sec]", "tornado die mensen wegblaast"], ["snow / rain", "[sec]", "sneeuw / regen"], ["eggshower", "[biome] [aantal]", "eieren vallen om je heen"], ["floorislava", "[sec]", "vloer = lava, bases zijn veilig"]],
+  "Moderatie": [["kickall", "[reden]", "iedereen behalve admins kicken"], ["lockall / unlockall", "[sec]", "alle bases op slot"], ["timeout", "<speler> [sec]", "naar een glazen kooi in de lucht"], ["richest", "", "top 5 rijkste spelers"]],
+  "Server": [["m / announce", "<tekst>", "melding voor iedereen"], ["sm", "<tekst>", "groot bericht in beeld"], ["countdown", "<sec>", "aftellen"], ["disco", "[sec]", "disco-lucht"], ["day / night / time", "[uur]", "tijd"], ["gravity", "<n|reset>", "zwaartekracht"], ["lock / unlock", "<speler> [sec]", "basis op slot"], ["admin / unadmin", "<speler>", "admins beheren"], ["kick / ban / unban", "<speler>", "moderatie"], ["shutdown", "[reden]", "server sluiten"], ["help / cmds", "", "alle commands"]],
+};
+const groups = document.getElementById("cmdGroups");
+function renderCmds(q) {
+  q = q.trim().toLowerCase();
+  groups.innerHTML = Object.entries(CMDS).map(([g, list]) => {
+    const rows = list.filter(c => !q || (c.join(" ") + " " + g).toLowerCase().includes(q));
+    if (!rows.length) return "";
+    return `<div class="card"><h3>${g}</h3>${rows.map(([n, a, d]) =>
+      `<div class="cmd"><code>;${n}</code><span>${a ? `<code>${a.replace(/</g, "&lt;")}</code> ` : ""}${d}</span></div>`).join("")}</div>`;
+  }).join("") || `<p class="note">Geen command gevonden voor "${q.replace(/</g, "&lt;")}".</p>`;
+}
+renderCmds("");
+document.getElementById("cmdSearch").addEventListener("input", e => renderCmds(e.target.value));
+</script>
+
+</body></html>

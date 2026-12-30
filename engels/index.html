@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engels oefenen</title>
+<meta name="claude:search" content="Oefenapp voor Engelse woordjes en zinnen over de stad en de weg wijzen. Je ziet een woord of zin en typt de vertaling, door elkaar Engels en Nederlands. Foute woorden komen terug tot je ze kent, net als een topo-oefenprogramma. Rood-wit, in de stijl van een Londense bus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vriendelijk, rustig, voor een leerling
+   IDEA: kaartje in een Londense dubbeldekker – rood, wit, duidelijk
+   PICTURE: de oefenkaart zelf, groot in beeld
+   COLOUR and TYPE: busrood #c8102e, wit, donkere inkt; Lexend
+   LAYOUT: één kolom, kaart centraal, knoppen van 44px+ */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#141416);--card:light-dark(#ffffff,#202024);--ink:light-dark(#1b1b1f,#f1f1f3);--mute:light-dark(#62626b,#a3a3ad);--red:#c8102e;--line:light-dark(#e4dfd8,#34343a);--ok:light-dark(#1d7a46,#4cc883);--okbg:light-dark(#e6f5ec,#17301f);--bad:light-dark(#b3142b,#ff7a8a);--badbg:light-dark(#fdeaec,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 26px}
+header h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+main{max-width:620px;margin:-14px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.lbl{font-size:14px;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer;width:100%}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.prompt{font-size:clamp(24px,6vw,34px);line-height:1.15;font-weight:800;margin:4px 0 18px;text-wrap:balance}
+input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
+.fb{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:16px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb b{color:var(--ink)}
+.row{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.big{font-size:52px;font-weight:800;line-height:1;margin:6px 0}
+ul.wrong{padding-left:18px;margin:8px 0 18px}
+.stack2{display:grid;gap:10px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+[hidden]{display:none!important}
+</style>
+<header>
+  <h1>Engels oefenen</h1>
+  <p>Words to know &amp; Phrases – typ de vertaling</p>
+</header>
+<main>
+  <section class="card" id="setup">
+    <p class="lbl">Wat wil je oefenen?</p>
+    <div class="chips" id="cSet">
+      <button class="chip" data-v="all" aria-pressed="true">Alles</button>
+      <button class="chip" data-v="w" aria-pressed="false">Woorden</button>
+      <button class="chip" data-v="z" aria-pressed="false">Zinnen</button>
+    </div>
+    <p class="lbl">Welke kant op?</p>
+    <div class="chips" id="cDir">
+      <button class="chip" data-v="mix" aria-pressed="true">Door elkaar</button>
+      <button class="chip" data-v="en" aria-pressed="false">Engels → Nederlands</button>
+      <button class="chip" data-v="nl" aria-pressed="false">Nederlands → Engels</button>
+    </div>
+    <button class="btn" id="go">Start</button>
+    <p class="note">Foute antwoorden komen terug tot je ze goed hebt. Hoofdletters en leestekens tellen niet mee, spelling wel.</p>
+  </section>
+
+  <section class="card" id="play" hidden>
+    <div class="row"><span id="count"></span><span id="dirLbl"></span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="prompt" id="prompt"></div>
+    <form id="f" autocomplete="off">
+      <input id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Typ je antwoord" aria-label="Je antwoord">
+      <div class="fb" id="fb" hidden></div>
+      <button class="btn" id="act" type="submit">Controleer</button>
+    </form>
+    <p class="note"><button class="btn alt" id="stop" type="button">Stoppen</button></p>
+  </section>
+
+  <section class="card" id="done" hidden>
+    <p class="lbl">Klaar! In één keer goed:</p>
+    <div class="big" id="score"></div>
+    <p id="sumTxt"></p>
+    <div id="wrongBox"></div>
+    <div class="stack2">
+      <button class="btn" id="redoWrong">Alleen de foute nog een keer</button>
+      <button class="btn alt" id="again">Opnieuw beginnen</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const W=[["Ferris wheel","reuzenrad"],["capital","hoofdstad"],["famous","beroemd"],["tower","toren"],["Tube / underground","metro"],["bridge","brug"],["people","mensen"],["building","gebouw"],["double-decker bus","dubbeldekker"],["cheap","goedkoop"],["traffic","verkeer"],["bicycle / bike","fiets"],["expensive","duur"],["public transport","openbaar vervoer"],["traffic lights","verkeerslicht"],["free","gratis"],["city","stad"],["not at all","helemaal niet"],["large","groot"],["palace","paleis"],["daily","dagelijks"]];
+const Z=[["Can you tell me the way to the Zoo?","Kun je mij de weg naar de dierentuin vertellen?"],["Turn left.","Sla linksaf."],["Turn right.","Sla rechtsaf."],["Go across the bridge and straight on.","Ga de brug over en rechtdoor."],["Take the first street on your left.","Neem de eerste weg aan je linkerhand."],["Take the second street on your left.","Neem de tweede weg aan je linkerhand."],["It's opposite the bus stop.","Het is tegenover de bushalte."],["It's not very far.","Het is niet zo ver."],["It takes around 10 minutes.","Het duurt ongeveer 10 minuten."]];
+const ITEMS=[...W.map(([en,nl])=>({en,nl,t:"w"})),...Z.map(([en,nl])=>({en,nl,t:"z"}))];
+const EXTRA={"traffic lights":["traffic light"],"double-decker bus":["double-decker"],"Can you tell me the way to the Zoo?":["Kun jij mij de weg naar de dierentuin vertellen?"]};
+
+const $=id=>document.getElementById(id);
+let set="all",dir="mix",queue=[],total=0,known=0,wrongSet=new Set(),firstWrong=new Set(),state="ask",cur=null,lastPool=[];
+
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bit's\b/g,"it is").replace(/\bten\b|\btien\b/g,"10").replace(/-/g," ").replace(/[.,?!'"]/g,"").replace(/\s+/g," ").trim();
+const accepted=(item,d)=>{const target=d==="en"?item.nl:item.en;const list=[target,...target.split("/").map(x=>x.trim()),...(EXTRA[item.en]||[])];return list.map(norm)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickDir=()=>dir==="mix"?(Math.random()<.5?"en":"nl"):dir;
+
+function chips(boxId,cb){const box=$(boxId);box.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;box.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));cb(b.dataset.v)})}
+chips("cSet",v=>set=v);chips("cDir",v=>dir=v);
+
+function start(pool){
+  lastPool=pool;queue=shuffle(pool.map(i=>({i,d:pickDir()})));total=pool.length;known=0;wrongSet=new Set();firstWrong=new Set();
+  $("setup").hidden=true;$("done").hidden=true;$("play").hidden=false;next();
+}
+function next(){
+  if(!queue.length)return finish();
+  cur=queue[0];state="ask";
+  $("prompt").textContent=cur.d==="en"?cur.i.en:cur.i.nl;
+  $("dirLbl").textContent=cur.d==="en"?"→ Nederlands":"→ Engels";
+  $("count").textContent=known+" van "+total+" gekend";
+  $("fill").style.width=(known/total*100)+"%";
+  $("fb").hidden=true;$("ans").value="";$("ans").disabled=false;$("act").textContent="Controleer";$("ans").focus();
+}
+function check(){
+  const v=$("ans").value;if(!v.trim()){$("ans").focus();return}
+  const ok=accepted(cur.i,cur.d).includes(norm(v));
+  const target=cur.d==="en"?cur.i.nl:cur.i.en;
+  const fb=$("fb");fb.hidden=false;fb.className="fb "+(ok?"ok":"bad");
+  fb.textContent="";
+  if(ok){fb.textContent="Goed! ";queue.shift();known++}
+  else{
+    fb.append("Fout. Het goede antwoord is: ");const b=document.createElement("b");b.textContent=target;fb.append(b);
+    firstWrong.add(cur.i);wrongSet.add(cur.i);
+    const c=queue.shift();queue.splice(Math.min(3,queue.length),0,c);
+  }
+  $("ans").disabled=true;state="fb";$("act").textContent="Volgende";$("act").focus();
+  $("count").textContent=known+" van "+total+" gekend";$("fill").style.width=(known/total*100)+"%";
+}
+function finish(){
+  $("play").hidden=true;$("done").hidden=false;
+  const good=total-firstWrong.size;
+  $("score").textContent=good+" / "+total;
+  $("sumTxt").textContent=firstWrong.size?"Deze had je eerst fout. Oefen ze nog een keer:":"Alles in één keer goed. Top!";
+  const box=$("wrongBox");box.textContent="";
+  if(firstWrong.size){const ul=document.createElement("ul");ul.className="wrong";firstWrong.forEach(i=>{const li=document.createElement("li");li.textContent=i.en+" = "+i.nl;ul.append(li)});box.append(ul)}
+  $("redoWrong").hidden=!firstWrong.size;
+}
+$("go").addEventListener("click",()=>start(ITEMS.filter(i=>set==="all"||i.t===set)));
+$("f").addEventListener("submit",e=>{e.preventDefault();state==="ask"?check():next()});
+$("stop").addEventListener("click",()=>{$("play").hidden=true;$("setup").hidden=false});
+$("again").addEventListener("click",()=>{$("done").hidden=true;$("setup").hidden=false});
+$("redoWrong").addEventListener("click",()=>start([...firstWrong]));
+}
+</script>
+</body>
+</html>

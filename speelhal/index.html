@@ -1,0 +1,340 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Speelhal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: smalle kolom, bovenaan de naam, daaronder een raster van game-tegels; een game opent in dezelfde pagina. */
+:root {
+  --bg: #eef1f7; --surface: #ffffff; --fg: #141b2d; --muted: #5a657d;
+  --accent: #0a8f6f; --on-accent: #ffffff; --line: #d5dbe7; --danger: #c2334d;
+  --display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --body: "Nunito Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1420; --surface: #182031; --fg: #e8ecf5; --muted: #9aa6bf;
+    --accent: #3fd6a8; --on-accent: #0b1a16; --line: #2a3550; --danger: #ff7a90;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1420; --surface: #182031; --fg: #e8ecf5; --muted: #9aa6bf;
+  --accent: #3fd6a8; --on-accent: #0b1a16; --line: #2a3550; --danger: #ff7a90;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: 2.4rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; }
+p { margin: 0; }
+.lead { color: var(--muted); max-width: 60ch; }
+header { display: flex; flex-direction: column; gap: 6px; }
+section { display: flex; flex-direction: column; gap: 14px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.card-main {
+  display: flex; flex-direction: column; gap: 10px; text-align: left; width: 100%;
+  background: var(--surface); color: inherit; font: inherit; text-decoration: none;
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.card-main:hover { transform: translateY(-2px); border-color: var(--accent); }
+.tile {
+  aspect-ratio: 16 / 10; border-radius: 6px; display: grid; place-items: center;
+  font-family: var(--display); font-size: 2.6rem; color: #fff;
+  background: hsl(var(--hue) 55% 42%);
+}
+.name { font-weight: 700; overflow-wrap: anywhere; }
+.kind { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.remove {
+  position: absolute; top: 16px; right: 16px; font: inherit; font-size: .8rem; cursor: pointer;
+  background: var(--surface); color: var(--danger); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+}
+
+form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px; min-width: 0; }
+label { font-size: .85rem; font-weight: 600; }
+input {
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; width: 100%; box-sizing: border-box;
+}
+.btn {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 8px; padding: 10px 16px;
+  background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent);
+}
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.msg { font-size: .9rem; color: var(--danger); min-height: 1.3em; }
+.note { font-size: .9rem; color: var(--muted); max-width: 65ch; }
+
+.playbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+canvas {
+  width: 100%; max-width: 420px; aspect-ratio: 3 / 4; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); touch-action: none; display: block;
+}
+@media (prefers-reduced-motion: reduce) { .card-main { transition: none; } .card-main:hover { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Speelhal</h1>
+    <p class="lead">Al je games op één plek. Roblox-games openen in Roblox, eigen games speel je direct hier.</p>
+  </header>
+
+  <div id="hub" class="wrap">
+    <section aria-labelledby="h-games">
+      <h2 id="h-games">Games</h2>
+      <ul class="grid" id="grid"></ul>
+    </section>
+
+    <section aria-labelledby="h-add">
+      <h2 id="h-add">Roblox-game toevoegen</h2>
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="add-name">Naam</label>
+          <input id="add-name" type="text" maxlength="40" placeholder="Bijv. Mijn Obby" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="add-url">Link naar de game</label>
+          <input id="add-url" type="url" placeholder="https://www.roblox.com/games/123456789/..." autocomplete="off">
+        </div>
+        <button class="btn" type="submit">Toevoegen</button>
+      </form>
+      <p class="msg" id="add-msg" role="status"></p>
+      <p class="note">Games die je hier toevoegt, staan alleen op dit apparaat opgeslagen. Vaste games zet je in de lijst <code>GAMES</code> in de code; die ziet iedereen op elk apparaat.</p>
+    </section>
+  </div>
+
+  <section id="play" hidden aria-labelledby="play-title">
+    <div class="playbar">
+      <h2 id="play-title"></h2>
+      <button class="btn ghost" id="back" type="button">Terug naar de hal</button>
+    </div>
+    <div class="stage">
+      <canvas id="canvas" width="360" height="480" tabindex="0" aria-label="Speelveld"></canvas>
+      <p class="note" id="play-help"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   1. DE GAME-LIJST
+   Elke game is één regel. Twee soorten:
+   - soort "roblox": een link die Roblox opent.
+   - soort "eigen":  een game die in deze pagina draait (zie deel 3).
+   ============================================================ */
+const GAMES = [
+  { soort: "eigen", naam: "Blokkenregen", start: startBlokkenregen,
+    uitleg: "Ontwijk de vallende blokken. Besturing: pijltjes of A/D, of sleep met je vinger of muis. Tik of druk op spatie om opnieuw te starten." },
+  // Voorbeeld van een vaste Roblox-game (vervang het nummer door je eigen place-ID):
+  // { soort: "roblox", naam: "Mijn Obby", url: "https://www.roblox.com/games/123456789" },
+];
+
+/* ============================================================
+   2. DE HAL: tegels tekenen, games toevoegen en verwijderen
+   ============================================================ */
+const OPSLAG = "speelhal.eigen-links";
+const $ = (id) => document.getElementById(id);
+
+function leesLinks() {
+  try { return JSON.parse(localStorage.getItem(OPSLAG)) || []; } catch { return []; }
+}
+function bewaarLinks(links) {
+  try { localStorage.setItem(OPSLAG, JSON.stringify(links)); } catch {}
+}
+let eigenLinks = leesLinks();
+
+// Zelfde naam geeft altijd dezelfde tegelkleur.
+function tint(naam) {
+  let h = 0;
+  for (const c of naam) h = (h * 31 + c.codePointAt(0)) % 360;
+  return h;
+}
+
+function tekenHal() {
+  const grid = $("grid");
+  grid.textContent = "";
+  const alles = [...GAMES, ...eigenLinks.map((g, i) => ({ ...g, soort: "roblox", index: i }))];
+  for (const g of alles) {
+    const li = document.createElement("li");
+    li.className = "card";
+    const main = document.createElement(g.soort === "roblox" ? "a" : "button");
+    main.className = "card-main";
+    if (g.soort === "roblox") { main.href = g.url; main.target = "_blank"; main.rel = "noopener"; }
+    else { main.type = "button"; main.addEventListener("click", () => speel(g)); }
+
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.style.setProperty("--hue", tint(g.naam));
+    tile.textContent = [...g.naam][0].toUpperCase();
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = g.naam;
+    const kind = document.createElement("div");
+    kind.className = "kind";
+    kind.textContent = g.soort === "roblox" ? "Opent in Roblox" : "Speel hier";
+    main.append(tile, name, kind);
+    li.append(main);
+
+    if (g.index !== undefined) {
+      const rm = document.createElement("button");
+      rm.className = "remove"; rm.type = "button";
+      rm.textContent = "Verwijder";
+      rm.setAttribute("aria-label", "Verwijder " + g.naam);
+      rm.addEventListener("click", () => { eigenLinks.splice(g.index, 1); bewaarLinks(eigenLinks); tekenHal(); });
+      li.append(rm);
+    }
+    grid.append(li);
+  }
+}
+
+// Alleen echte Roblox-links toestaan, zodat een tegel nooit naar een andere site leidt.
+function robloxLink(tekst) {
+  try {
+    const u = new URL(tekst.trim());
+    const ok = u.protocol === "https:" && (u.hostname === "roblox.com" || u.hostname.endsWith(".roblox.com"));
+    return ok ? u.href : null;
+  } catch { return null; }
+}
+
+$("add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const naam = $("add-name").value.trim();
+  const url = robloxLink($("add-url").value);
+  if (!naam) { $("add-msg").textContent = "Vul een naam in."; return; }
+  if (!url) { $("add-msg").textContent = "Dat is geen Roblox-link. Kopieer de link van de gamepagina op roblox.com."; return; }
+  eigenLinks.push({ naam, url });
+  bewaarLinks(eigenLinks);
+  $("add-name").value = ""; $("add-url").value = ""; $("add-msg").textContent = "";
+  tekenHal();
+});
+
+let stopGame = null;
+function speel(g) {
+  $("hub").hidden = true; $("play").hidden = false;
+  $("play-title").textContent = g.naam;
+  $("play-help").textContent = g.uitleg || "";
+  stopGame = g.start($("canvas"));
+  $("canvas").focus();
+}
+$("back").addEventListener("click", () => {
+  if (stopGame) stopGame();
+  stopGame = null;
+  $("play").hidden = true; $("hub").hidden = false;
+});
+
+/* ============================================================
+   3. EEN EIGEN GAME: Blokkenregen
+   Een game is een functie die het canvas krijgt, zichzelf start
+   en een "stop"-functie teruggeeft. Elke nieuwe game volgt dit patroon.
+   ============================================================ */
+function startBlokkenregen(canvas) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const css = getComputedStyle(document.documentElement);
+  const kleur = (n) => css.getPropertyValue(n).trim();
+  const RECORD = "speelhal.blokkenregen.record";
+  let record = 0;
+  try { record = Number(localStorage.getItem(RECORD)) || 0; } catch {}
+
+  let speler, blokken, tijd, wachttijd, af, links = false, rechts = false, loopt = true, vorige = 0;
+
+  function reset() {
+    speler = { x: W / 2, b: 44, h: 14 };
+    blokken = []; tijd = 0; wachttijd = 0; af = false;
+  }
+
+  function stap(dt) {
+    if (af) return;
+    tijd += dt;
+    const snelheid = 300;
+    if (links) speler.x -= snelheid * dt;
+    if (rechts) speler.x += snelheid * dt;
+    speler.x = Math.max(speler.b / 2, Math.min(W - speler.b / 2, speler.x));
+
+    // Hoe langer je speelt, hoe sneller en vaker de blokken vallen.
+    wachttijd -= dt;
+    if (wachttijd <= 0) {
+      const b = 24 + Math.random() * 36;
+      blokken.push({ x: Math.random() * (W - b), y: -b, b, v: 140 + tijd * 6 + Math.random() * 60 });
+      wachttijd = Math.max(0.18, 0.7 - tijd * 0.012);
+    }
+    const sy = H - 30;
+    for (const k of blokken) {
+      k.y += k.v * dt;
+      const raakX = k.x < speler.x + speler.b / 2 && k.x + k.b > speler.x - speler.b / 2;
+      const raakY = k.y + k.b > sy && k.y < sy + speler.h;
+      if (raakX && raakY) {
+        af = true;
+        if (tijd > record) { record = tijd; try { localStorage.setItem(RECORD, String(record)); } catch {} }
+      }
+    }
+    blokken = blokken.filter((k) => k.y < H + 10);
+  }
+
+  function teken() {
+    ctx.fillStyle = kleur("--surface"); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = kleur("--danger");
+    for (const k of blokken) ctx.fillRect(k.x, k.y, k.b, k.b);
+    ctx.fillStyle = kleur("--accent");
+    ctx.fillRect(speler.x - speler.b / 2, H - 30, speler.b, speler.h);
+    ctx.fillStyle = kleur("--fg");
+    ctx.font = "600 16px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("Tijd " + tijd.toFixed(1) + " s", 12, 24);
+    ctx.textAlign = "right";
+    ctx.fillText("Record " + record.toFixed(1) + " s", W - 12, 24);
+    if (af) {
+      ctx.textAlign = "center";
+      ctx.font = "700 28px sans-serif"; ctx.fillText("Geraakt!", W / 2, H / 2 - 10);
+      ctx.font = "600 16px sans-serif"; ctx.fillText("Tik of druk op spatie voor opnieuw", W / 2, H / 2 + 20);
+    }
+  }
+
+  function lus(nu) {
+    if (!loopt) return;
+    const dt = Math.min(0.05, (nu - vorige) / 1000 || 0);
+    vorige = nu;
+    stap(dt); teken();
+    requestAnimationFrame(lus);
+  }
+
+  function toets(e, aan) {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { links = aan; e.preventDefault(); }
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { rechts = aan; e.preventDefault(); }
+    if (aan && af && (e.key === " " || e.key === "Enter")) { reset(); e.preventDefault(); }
+  }
+  const omlaag = (e) => toets(e, true), omhoog = (e) => toets(e, false);
+  const wijs = (e) => { if (!af) speler.x = (e.offsetX / canvas.clientWidth) * W; };
+  const tik = (e) => { if (af) reset(); else wijs(e); };
+
+  window.addEventListener("keydown", omlaag);
+  window.addEventListener("keyup", omhoog);
+  canvas.addEventListener("pointermove", wijs);
+  canvas.addEventListener("pointerdown", tik);
+
+  reset();
+  requestAnimationFrame(lus);
+
+  // De stop-functie ruimt alles op als je teruggaat naar de hal.
+  return () => {
+    loopt = false;
+    window.removeEventListener("keydown", omlaag);
+    window.removeEventListener("keyup", omhoog);
+    canvas.removeEventListener("pointermove", wijs);
+    canvas.removeEventListener("pointerdown", tik);
+  };
+}
+
+tekenHal();
+</script>
+
+</body></html>

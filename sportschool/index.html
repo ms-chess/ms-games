@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sportschool Training</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#111;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto}
+button{font-family:inherit;cursor:pointer}
+h1{font-size:26px;margin:0 0 4px}
+.sub{opacity:.7;margin:0 0 16px;font-size:15px}
+.hidden{display:none}
+.grp{margin-bottom:10px}
+.hd{display:flex;align-items:center;gap:12px;background:#222;border:2px solid #222;border-radius:16px;padding:14px;width:100%;color:#fff;text-align:left;font-size:16px}
+.hd.on{border-color:#f97316}
+.hd b{display:block;font-size:18px}
+.hd small{opacity:.7}
+.hd .ar{margin-left:auto;font-size:20px;opacity:.7}
+.lst{padding:6px 0 0}
+.tools{display:flex;gap:8px;margin:4px 0 8px}
+.tools button{flex:1;background:#2a2a2a;border:0;color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:600}
+.dr{display:flex;align-items:center;gap:10px;background:#1b1b1b;border:2px solid #1b1b1b;border-radius:12px;padding:10px 12px;margin-bottom:6px;width:100%;color:#fff;text-align:left;font-size:15px}
+.dr.on{border-color:#f97316;background:#2b1d12}
+.dr .box{width:22px;height:22px;border-radius:6px;border:2px solid #666;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.dr.on .box{background:#f97316;border-color:#f97316}
+.dr .lv{margin-left:auto;font-size:12px;opacity:.7;white-space:nowrap}
+.card{background:#1b1b1b;border-radius:16px;padding:12px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;opacity:.7;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:#2a2a2a;border:2px solid #2a2a2a;color:#fff;border-radius:10px;padding:10px 0;font-size:15px;font-weight:700}
+.seg button.on{border-color:#f97316;background:#2b1d12}
+.big{display:block;width:100%;background:#f97316;border:0;color:#fff;border-radius:16px;padding:18px;font-size:20px;font-weight:800;margin-top:12px}
+.big:disabled{opacity:.4}
+.ghost{background:#2a2a2a}
+.stat{margin-top:14px;opacity:.7;font-size:14px;text-align:center}
+.note{font-size:12px;opacity:.6;line-height:1.4;margin-top:14px}
+.bar{height:8px;background:#2a2a2a;border-radius:4px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:#f97316;width:0}
+.lbl{opacity:.7;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.dname{font-size:30px;font-weight:900;margin:6px 0 10px}
+.desc{font-size:17px;line-height:1.4;opacity:.9;min-height:72px}
+.setbox{background:#1b1b1b;border-radius:16px;padding:14px;margin:14px 0;text-align:center}
+.setbox b{display:block;font-size:34px;font-weight:900}
+.setbox span{font-size:18px;opacity:.8}
+.time{font-size:84px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.rest .time{color:#22c55e}
+.step{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 0}
+.step button{width:56px;height:56px;border-radius:28px;border:0;background:#2a2a2a;color:#fff;font-size:28px;font-weight:800}
+.step span{font-size:30px;font-weight:900;min-width:130px;text-align:center}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.next{margin-top:14px;opacity:.7;font-size:15px;text-align:center}
+.done{text-align:center;padding-top:60px}
+.done h1{font-size:40px}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>Sportschool</h1>
+  <p class="sub">Kies je oefeningen en start. De app telt je sets en je rust.</p>
+  <div class="card">
+    <h2>Rust tussen sets</h2>
+    <div class="seg" id="restSeg"></div>
+  </div>
+  <div id="groups"></div>
+  <button class="big" id="startBtn">Start training</button>
+  <div class="stat" id="stat"></div>
+  <div class="note">Begin met een gewicht waarmee de laatste herhalingen zwaar maar netjes gaan. Stop bij scherpe pijn. Bij twijfel over techniek: vraag een trainer in de sportschool.</div>
+</div>
+
+<div id="run" class="hidden">
+  <div class="lbl" id="cnt"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="lbl" id="gname"></div>
+  <div class="dname" id="dname"></div>
+  <div class="desc" id="desc"></div>
+  <div id="workBox">
+    <div class="setbox"><b id="setTxt"></b><span id="repTxt"></span></div>
+    <div id="kgBox">
+      <div class="lbl" style="text-align:center">Gewicht</div>
+      <div class="step"><button id="kgMin">−</button><span id="kgVal"></span><button id="kgPlus">+</button></div>
+    </div>
+  </div>
+  <div id="timeBox" class="hidden">
+    <div class="lbl" id="timeLbl" style="text-align:center"></div>
+    <div class="time" id="time"></div>
+  </div>
+  <button class="big" id="mainBtn"></button>
+  <div class="row">
+    <button class="big ghost" id="skip">Oefening overslaan</button>
+    <button class="big ghost" id="stop">Stoppen</button>
+  </div>
+  <div class="next" id="next"></div>
+</div>
+
+<div id="end" class="hidden done">
+  <h1>Klaar!</h1>
+  <p class="sub" id="endTxt"></p>
+  <button class="big" id="again">Terug naar menu</button>
+</div>
+
+<script>
+/* s = aantal sets, r = herhalingen, sec = seconden per set (in plaats van herhalingen), w = met gewicht, on = standaard gekozen */
+var G=[
+ {id:"warm",name:"Warming-up",ex:[
+  {n:"Inlopen op loopband of fiets",s:1,sec:300,on:1,d:"5 minuten rustig tempo. Je moet nog kunnen praten."},
+  {n:"Roeimachine rustig",s:1,sec:240,d:"4 minuten rustig roeien. Eerst benen duwen, dan armen trekken."},
+  {n:"Schouders en heupen losmaken",s:1,sec:60,on:1,d:"Draai je armen in grote cirkels en maak rustige heupcirkels."}]},
+ {id:"been",name:"Benen",ex:[
+  {n:"Leg press",s:3,r:"10-12",w:1,on:1,d:"Voeten op schouderbreedte. Zak tot je knieën ongeveer 90 graden zijn. Knieën niet op slot aan het eind."},
+  {n:"Goblet squat",s:3,r:"10",w:1,d:"Houd één dumbbell tegen je borst. Zak diep, rug recht, hielen op de grond."},
+  {n:"Leg curl",s:3,r:"12",w:1,on:1,d:"Rustig buigen en langzaam terug. Voor de achterkant van je bovenbenen."},
+  {n:"Leg extension",s:3,r:"12",w:1,d:"Strek je benen rustig uit en zak langzaam terug. Niet met een zwaai."},
+  {n:"Lunges met dumbbells",s:3,r:"8 per been",w:1,d:"Grote stap vooruit, zak door beide knieën, duw terug. Bovenlichaam rechtop."},
+  {n:"Kuiten (calf raise)",s:3,r:"15",w:1,d:"Helemaal omhoog op je tenen, een tel vasthouden, langzaam zakken."}]},
+ {id:"borst",name:"Borst en schouders",ex:[
+  {n:"Borstpers (machine)",s:3,r:"10-12",w:1,on:1,d:"Schouders laag en naar achteren. Duw rustig uit en kom langzaam terug."},
+  {n:"Bankdrukken met dumbbells",s:3,r:"10",w:1,d:"Lig op de bank, voeten op de grond. Laat de dumbbells zakken tot borsthoogte en duw omhoog."},
+  {n:"Schouderpers met dumbbells",s:3,r:"10",w:1,on:1,d:"Zittend, rug tegen de leuning. Duw recht omhoog, onderrug niet hol trekken."},
+  {n:"Zijwaarts heffen",s:3,r:"12",w:1,d:"Lichte dumbbells. Til je armen opzij tot schouderhoogte, ellebogen licht gebogen."},
+  {n:"Opdrukken",s:3,r:"8-12",d:"Lichaam in één rechte lijn. Te zwaar? Zet je knieën op de grond."}]},
+ {id:"rug",name:"Rug",ex:[
+  {n:"Lat pulldown",s:3,r:"10-12",w:1,on:1,d:"Trek de stang naar je borst, ellebogen naar beneden. Niet achterover hangen."},
+  {n:"Zittend roeien",s:3,r:"10-12",w:1,on:1,d:"Rug recht. Trek naar je buik en knijp je schouderbladen samen."},
+  {n:"Rugstrekker (back extension)",s:3,r:"12",d:"Kom rustig omhoog tot je lichaam recht is. Niet verder doorstrekken."},
+  {n:"Deadlift met lichte stang",s:3,r:"8",w:1,d:"Rug recht, stang dicht langs je benen, til vanuit benen en heupen. Laat je techniek eerst door een trainer controleren."}]},
+ {id:"arm",name:"Armen",ex:[
+  {n:"Biceps curl",s:3,r:"12",w:1,d:"Ellebogen tegen je lichaam. Niet zwaaien met je rug."},
+  {n:"Triceps pushdown (kabel)",s:3,r:"12",w:1,d:"Ellebogen stil naast je lichaam. Alleen je onderarmen bewegen."},
+  {n:"Hammer curl",s:3,r:"12",w:1,d:"Duimen naar boven, dumbbells rustig omhoog en omlaag."}]},
+ {id:"buik",name:"Buik en romp",ex:[
+  {n:"Plank",s:3,sec:30,on:1,d:"Op je onderarmen, lichaam in één rechte lijn, buik strak. Billen niet omhoog."},
+  {n:"Crunches",s:3,r:"15",d:"Onderrug op de mat. Kom een klein stukje omhoog met je schouders, kin los van je borst."},
+  {n:"Zijplank",s:2,sec:20,d:"Op één onderarm, heup omhoog. Wissel van kant bij de volgende set."},
+  {n:"Been heffen liggend",s:3,r:"10",d:"Lig op je rug, til gestrekte benen op en laat ze langzaam zakken. Onderrug blijft op de mat."}]},
+ {id:"cond",name:"Conditie",ex:[
+  {n:"Fiets intervallen",s:5,sec:30,d:"30 seconden hard fietsen. In de rust rustig doortrappen."},
+  {n:"Crosstrainer",s:1,sec:600,d:"10 minuten in een tempo dat je net volhoudt."},
+  {n:"Roeimachine stevig",s:1,sec:300,d:"5 minuten stevig tempo. Rug recht houden."}]},
+ {id:"cool",name:"Cooling-down",ex:[
+  {n:"Uitfietsen of wandelen",s:1,sec:180,on:1,d:"3 minuten heel rustig, zodat je hartslag zakt."},
+  {n:"Rekken",s:1,sec:120,on:1,d:"Benen, borst en schouders elk ongeveer 20 seconden rekken. Niet veren."}]}
+];
+var KEY="sportschool-1";
+var S={sel:{},kg:{},rest:60,n:0,last:""};
+G.forEach(function(g){g.ex.forEach(function(e,i){S.sel[g.id+":"+i]=!!e.on})});
+var open={};
+function $(i){return document.getElementById(i)}
+function ld(){try{var a=JSON.parse(localStorage.getItem(KEY));if(a){if(a.sel)Object.assign(S.sel,a.sel);if(a.kg)S.kg=a.kg;if(a.rest)S.rest=a.rest;S.n=a.n||0;S.last=a.last||""}}catch(e){}}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function target(e){return e.sec?(e.sec>=60?Math.round(e.sec/60)+" min":e.sec+" sec"):e.r+" keer"}
+function estSec(e){var one=e.sec||45;return e.s*one+e.s*S.rest}
+
+function drawMenu(){
+  var rs="";
+  [30,60,90,120].forEach(function(v){rs+='<button data-r="'+v+'"'+(S.rest===v?' class="on"':'')+'>'+v+' sec</button>'});
+  $("restSeg").innerHTML=rs;
+  document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){S.rest=+b.dataset.r;sv();drawMenu()}});
+  var h="",tot=0,num=0;
+  G.forEach(function(g){
+    var n=0;
+    g.ex.forEach(function(e,i){if(S.sel[g.id+":"+i]){n++;num++;tot+=estSec(e)}});
+    h+='<div class="grp"><button class="hd'+(n?' on':'')+'" data-g="'+g.id+'"><span><b>'+g.name+'</b><small>'+n+' van '+g.ex.length+' gekozen</small></span><span class="ar">'+(open[g.id]?'▲':'▼')+'</span></button>';
+    if(open[g.id]){
+      h+='<div class="lst"><div class="tools"><button data-all="'+g.id+'">Alles</button><button data-none="'+g.id+'">Niets</button></div>';
+      g.ex.forEach(function(e,i){
+        var on=S.sel[g.id+":"+i];
+        h+='<button class="dr'+(on?' on':'')+'" data-e="'+g.id+':'+i+'"><span class="box">'+(on?'✓':'')+'</span><span>'+e.n+'</span><span class="lv">'+e.s+' x '+target(e)+'</span></button>';
+      });
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  $("groups").innerHTML=h;
+  document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){open[b.dataset.g]=!open[b.dataset.g];drawMenu()}});
+  document.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){S.sel[b.dataset.e]=!S.sel[b.dataset.e];sv();drawMenu()}});
+  function setAll(id,v){G.forEach(function(g){if(g.id===id)g.ex.forEach(function(e,i){S.sel[g.id+":"+i]=v})});sv();drawMenu()}
+  document.querySelectorAll("[data-all]").forEach(function(b){b.onclick=function(){setAll(b.dataset.all,true)}});
+  document.querySelectorAll("[data-none]").forEach(function(b){b.onclick=function(){setAll(b.dataset.none,false)}});
+  $("startBtn").disabled=!num;
+  $("startBtn").textContent="Start training ("+num+" oefeningen, ongeveer "+Math.round(tot/60)+" min)";
+  $("stat").textContent=S.n?("Trainingen gedaan: "+S.n+(S.last?" · laatste: "+S.last:"")):"";
+}
+
+/* ===== Training ===== */
+var q=[],idx=0,setNo=1,mode="work",left=0,tm=null,doneSets=0;
+function clr(){if(tm){clearInterval(tm);tm=null}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function kgOf(e){var v=S.kg[e.n];return typeof v==="number"?v:10}
+function start(){
+  q=[];
+  G.forEach(function(g){g.ex.forEach(function(e,i){if(S.sel[g.id+":"+i])q.push({g:g.name,e:e})})});
+  if(!q.length)return;
+  idx=0;setNo=1;mode="work";doneSets=0;
+  $("menu").classList.add("hidden");$("end").classList.add("hidden");$("run").classList.remove("hidden");
+  draw();
+}
+function draw(){
+  var it=q[idx],e=it.e;
+  $("run").className=mode==="rest"?"rest":"";
+  $("cnt").textContent="Oefening "+(idx+1)+" van "+q.length;
+  $("prog").style.width=(idx/q.length*100)+"%";
+  $("gname").textContent=mode==="rest"?"Rust":it.g;
+  $("dname").textContent=e.n;
+  $("desc").textContent=e.d;
+  $("setTxt").textContent="Set "+setNo+" van "+e.s;
+  $("repTxt").textContent=target(e);
+  $("kgBox").classList.toggle("hidden",!e.w);
+  if(e.w)$("kgVal").textContent=kgOf(e)+" kg";
+  var timed=mode!=="work";
+  $("workBox").classList.toggle("hidden",mode==="rest");
+  $("timeBox").classList.toggle("hidden",!timed);
+  if(mode==="work"){
+    $("mainBtn").textContent=e.sec?"Start timer ("+target(e)+")":"Set klaar";
+  }else if(mode==="timer"){
+    $("timeLbl").textContent="Bezig";$("time").textContent=left;$("mainBtn").textContent="Eerder klaar";
+  }else{
+    $("timeLbl").textContent="Rust, hierna set "+setNo+" van "+e.s;$("time").textContent=left;$("mainBtn").textContent="Rust overslaan";
+  }
+  var nx=q[idx+1];
+  $("next").textContent=nx?"Volgende oefening: "+nx.e.n:"Dit is de laatste oefening";
+}
+function count(secs,after){
+  clr();left=secs;
+  tm=setInterval(function(){
+    left--;
+    if(left<=0){clr();buzz(400);after();return}
+    $("time").textContent=left;
+  },1000);
+}
+function setDone(){
+  clr();doneSets++;
+  var e=q[idx].e;
+  setNo++;
+  if(setNo>e.s){
+    idx++;setNo=1;
+    if(idx>=q.length){finish();return}
+  }
+  mode="rest";
+  count(S.rest,function(){mode="work";draw()});
+  draw();
+}
+function mainTap(){
+  var e=q[idx].e;
+  if(mode==="work"){
+    if(e.sec){mode="timer";count(e.sec,setDone);draw()}
+    else setDone();
+  }else if(mode==="timer"){setDone()}
+  else{clr();mode="work";draw()}
+}
+function skipEx(){
+  clr();idx++;setNo=1;mode="work";
+  if(idx>=q.length){finish();return}
+  draw();
+}
+function finish(){
+  clr();
+  if(doneSets>0){S.n++;var d=new Date();S.last=d.getDate()+"-"+(d.getMonth()+1);sv()}
+  $("run").classList.add("hidden");$("end").classList.remove("hidden");
+  $("endTxt").textContent=doneSets+" sets gedaan in "+q.length+" oefeningen. Goed gewerkt!";
+}
+function kgStep(dv){
+  var e=q[idx].e,v=Math.max(0,Math.round((kgOf(e)+dv)*10)/10);
+  S.kg[e.n]=v;sv();$("kgVal").textContent=v+" kg";
+}
+$("startBtn").onclick=start;
+$("mainBtn").onclick=mainTap;
+$("skip").onclick=skipEx;
+$("stop").onclick=function(){clr();$("run").classList.add("hidden");$("menu").classList.remove("hidden");drawMenu()};
+$("again").onclick=function(){$("end").classList.add("hidden");$("menu").classList.remove("hidden");drawMenu()};
+$("kgMin").onclick=function(){kgStep(-2.5)};
+$("kgPlus").onclick=function(){kgStep(2.5)};
+
+ld();drawMenu();
+</script>
+</body>
+</html>

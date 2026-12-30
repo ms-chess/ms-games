@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programmeer Commando's</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --border:#30363d;
+  --text:#c9d1d9; --accent:#39d353; --accent2:#58a6ff; --muted:#8b949e;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#f6f8fa; --panel:#ffffff; --border:#d0d7de;
+    --text:#1f2328; --muted:#57606a;
+  }
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'SF Mono',Consolas,'Courier New',monospace;
+  min-height:100%;
+}
+header{
+  position:sticky; top:0; z-index:10;
+  padding:16px 16px calc(16px + env(safe-area-inset-top,0px));
+  padding-top:calc(16px + env(safe-area-inset-top,0px));
+  background:var(--panel); border-bottom:1px solid var(--border);
+}
+h1{margin:0 0 10px; font-size:1.2rem; color:var(--accent);}
+h1::before{content:"$ "; color:var(--accent2);}
+input#search{
+  width:100%; padding:10px 12px; background:var(--bg);
+  border:1px solid var(--border); border-radius:6px; color:var(--text);
+  font-family:inherit; font-size:0.95rem;
+}
+main{padding:12px 16px 40px; max-width:800px; margin:0 auto;}
+.cat{margin-top:22px;}
+.cat h2{
+  font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--accent2); border-bottom:1px solid var(--border); padding-bottom:6px;
+}
+.cmd{
+  background:var(--panel); border:1px solid var(--border); border-radius:6px;
+  padding:10px 12px; margin-bottom:8px; cursor:pointer;
+}
+.cmd code{
+  color:var(--accent); font-size:0.9rem; display:block; margin-bottom:4px;
+  overflow-x:auto; white-space:pre;
+}
+.cmd p{margin:0; color:var(--muted); font-size:0.85rem;}
+.cmd .arrow{float:right; color:var(--muted); font-size:0.75rem;}
+.detail{
+  display:none; margin-top:10px; padding-top:10px;
+  border-top:1px dashed var(--border); font-size:0.85rem; line-height:1.5;
+}
+.detail.open{display:block;}
+.detail .label{color:var(--accent2); font-weight:bold;}
+.hidden{display:none;}
+.empty{color:var(--muted); text-align:center; margin-top:40px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>programmeer commando's</h1>
+  <input id="search" type="text" placeholder="zoek (bijv. git, python, docker)...">
+</header>
+<main id="main"></main>
+
+<script>
+const data = [
+  {cat:"Git", items:[
+    ["git init","Nieuwe repository starten","Maakt een verborgen .git map aan in de huidige map, waarmee Git versiebeheer voor dit project start. Nodig als eerste stap voor een nieuw project."],
+    ["git clone <url>","Repository kopiëren","Downloadt een volledige repository (met geschiedenis) van bijv. GitHub naar je eigen computer. Voorbeeld: git clone https://github.com/user/repo.git"],
+    ["git status","Status van wijzigingen tonen","Toont welke bestanden gewijzigd, toegevoegd of nog niet gestaged zijn. Handig commando om vaak te gebruiken."],
+    ["git add .","Alle wijzigingen stagen","Zet alle gewijzigde bestanden klaar voor de volgende commit. Gebruik 'git add <bestand>' voor één specifiek bestand."],
+    ["git commit -m \"msg\"","Commit maken met bericht","Legt de gestagede wijzigingen vast in de geschiedenis met een omschrijving. Schrijf korte, duidelijke berichten."],
+    ["git push","Wijzigingen naar remote sturen","Stuurt lokale commits naar de externe repository (bijv. GitHub) zodat anderen ze kunnen zien."],
+    ["git pull","Wijzigingen ophalen en samenvoegen","Haalt nieuwe commits van de remote op en voegt ze samen met je lokale branch."],
+    ["git branch <naam>","Nieuwe branch maken","Maakt een aparte ontwikkellijn zodat je aan een feature kunt werken zonder de hoofdcode te raken."],
+    ["git checkout <branch>","Wisselen van branch","Schakelt over naar een andere branch. Gebruik 'git checkout -b <naam>' om meteen een nieuwe te maken en ernaartoe te wisselen."],
+    ["git merge <branch>","Branch samenvoegen","Voegt de wijzigingen van een andere branch samen met de branch waar je nu op zit."],
+    ["git log --oneline","Compacte commit-geschiedenis","Toont een korte lijst van alle commits, met hash en bericht op één regel."],
+  ]},
+  {cat:"Node / npm", items:[
+    ["npm init -y","Nieuw project met standaardinstellingen","Maakt een package.json bestand aan met standaardwaarden, zonder vragen te stellen."],
+    ["npm install <pkg>","Package installeren","Downloadt en installeert een library in de node_modules map en voegt hem toe aan package.json."],
+    ["npm install -D <pkg>","Dev-dependency installeren","Installeert een package die alleen nodig is tijdens ontwikkelen (zoals testtools), niet in productie."],
+    ["npm run <script>","Script uit package.json draaien","Voert een script uit dat gedefinieerd is onder 'scripts' in package.json, bijv. npm run build."],
+    ["npx <tool>","Package direct uitvoeren zonder installatie","Downloadt en draait een tool eenmalig zonder hem permanent te installeren."],
+    ["node app.js","JavaScript-bestand uitvoeren","Voert een JavaScript-bestand uit met de Node.js-runtime buiten de browser."],
+  ]},
+  {cat:"Python", items:[
+    ["python3 -m venv venv","Virtuele omgeving aanmaken","Maakt een geïsoleerde Python-omgeving zodat packages per project apart blijven."],
+    ["source venv/bin/activate","Venv activeren (macOS/Linux)","Activeert de virtuele omgeving zodat 'pip install' packages daarin plaatst i.p.v. systeembreed."],
+    ["pip install <pkg>","Package installeren","Installeert een Python-library, bijv. pip install requests."],
+    ["pip freeze > requirements.txt","Dependencies vastleggen","Schrijft alle geïnstalleerde packages met versienummers weg, zodat anderen dezelfde omgeving kunnen opzetten."],
+    ["python3 script.py","Script uitvoeren","Voert een Python-bestand uit met Python 3."],
+    ["python3 -m http.server","Snel een lokale webserver starten","Start een simpele webserver op poort 8000 in de huidige map, handig om HTML-bestanden lokaal te bekijken."],
+  ]},
+  {cat:"Docker", items:[
+    ["docker build -t naam .","Image bouwen","Bouwt een Docker-image op basis van een Dockerfile in de huidige map, met een naam/tag."],
+    ["docker run -p 8080:80 naam","Container starten met poort-mapping","Start een container van een image en koppelt poort 80 in de container aan poort 8080 op je computer."],
+    ["docker ps","Draaiende containers tonen","Toont een lijst van momenteel actieve containers met hun ID's en status."],
+    ["docker exec -it <id> bash","Shell in container openen","Opent een interactieve terminal binnenin een draaiende container om er rond te kijken."],
+    ["docker compose up -d","Services starten op achtergrond","Start alle services uit een docker-compose.yml bestand op de achtergrond (detached mode)."],
+    ["docker logs <id>","Logs van container bekijken","Toont de output/logs van een specifieke container, handig bij debuggen."],
+  ]},
+  {cat:"Broncode bekijken", items:[
+    ["view-source:https://site.nl","Broncode van een webpagina bekijken in de browser","Typ dit voor een URL in de adresbalk om de ruwe HTML-broncode van de pagina te zien, zoals die door de server is verstuurd."],
+    ["curl -s https://site.nl","HTML van een pagina ophalen in de terminal","Haalt de HTML op zonder voortgangsinfo (-s = silent) en toont die in de terminal. Handig om snel te zien wat een server terugstuurt."],
+    ["F12 (of rechtermuisknop > Inspecteren)","Devtools openen om HTML/CSS/JS live te bekijken","Opent de ontwikkelaarstools van de browser: je ziet de live DOM-structuur, toegepaste CSS, netwerkverzoeken en JavaScript-console."],
+    ["curl -I https://site.nl","Alleen de HTTP-headers van een site tonen","Toont server-informatie zoals contenttype, cache-instellingen en welke webserver-software gebruikt wordt, zonder de hele pagina op te halen."],
+    ["file <bestand>","Bestandstype herkennen","Kijkt naar de inhoud van een bestand (niet alleen de extensie) en vertelt of het bijvoorbeeld een tekstbestand, script of binary is."],
+    ["cat <bestand>","Inhoud van een tekst/scriptbestand tonen","Print de volledige inhoud van een leesbaar bestand direct in de terminal."],
+  ]},
+  {cat:"Bash / Linux", items:[
+    ["ls -la","Alle bestanden tonen incl. verborgen","Toont een gedetailleerde lijst (rechten, eigenaar, grootte) van alle bestanden, inclusief verborgen bestanden die met een punt beginnen."],
+    ["cd <map>","Van map wisselen","Verandert de huidige werkmap. Gebruik 'cd ..' om een niveau omhoog te gaan."],
+    ["pwd","Huidige map tonen","Print het volledige pad van de map waar je nu in zit (print working directory)."],
+    ["mkdir <naam>","Map aanmaken","Maakt een nieuwe lege map aan. Gebruik -p om ook tussenliggende mappen aan te maken."],
+    ["rm -rf <map>","Map en inhoud verwijderen (voorzichtig!)","Verwijdert een map en alles erin, zonder bevestiging te vragen en zonder prullenbak. Er is geen 'ongedaan maken'."],
+    ["grep -r \"tekst\" .","Zoeken in bestanden","Doorzoekt recursief (-r) alle bestanden in de huidige map en submappen op een stuk tekst."],
+    ["chmod +x script.sh","Script uitvoerbaar maken","Geeft een bestand uitvoerrechten, zodat je het kunt draaien met ./script.sh."],
+  ]},
+];
+
+const main = document.getElementById('main');
+const search = document.getElementById('search');
+
+function render(filter=""){
+  main.innerHTML = "";
+  const f = filter.trim().toLowerCase();
+  let any = false;
+  data.forEach(section=>{
+    const items = section.items.filter(([c,d,det]) =>
+      !f || c.toLowerCase().includes(f) || d.toLowerCase().includes(f) || (det||"").toLowerCase().includes(f) || section.cat.toLowerCase().includes(f)
+    );
+    if(items.length===0) return;
+    any = true;
+    const catDiv = document.createElement('div');
+    catDiv.className = 'cat';
+    const h2 = document.createElement('h2');
+    h2.textContent = section.cat;
+    catDiv.appendChild(h2);
+    items.forEach(([c,d,det])=>{
+      const div = document.createElement('div');
+      div.className = 'cmd';
+      const code = document.createElement('code');
+      code.textContent = c;
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow';
+      arrow.textContent = '▾ meer info';
+      code.appendChild(arrow);
+      const p = document.createElement('p');
+      p.textContent = d;
+      const detail = document.createElement('div');
+      detail.className = 'detail';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = 'Uitleg: ';
+      detail.appendChild(label);
+      detail.appendChild(document.createTextNode(det || d));
+      div.appendChild(code);
+      div.appendChild(p);
+      div.appendChild(detail);
+      div.addEventListener('click', ()=>{
+        const open = detail.classList.toggle('open');
+        arrow.textContent = open ? '▴ minder' : '▾ meer info';
+      });
+      catDiv.appendChild(div);
+    });
+    main.appendChild(catDiv);
+  });
+  if(!any){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'Geen resultaten gevonden.';
+    main.appendChild(e);
+  }
+}
+
+search.addEventListener('input', e => render(e.target.value));
+render();
+</script>
+</body>
+</html>

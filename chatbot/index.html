@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn eigen chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one-screen app. Top bar with three tabs, one scrolling view below, composer pinned at the bottom of the chat. */
+:root {
+  --bg: #f1f4f9;
+  --surface: #ffffff;
+  --surface-2: #e4e9f2;
+  --ink: #17202e;
+  --muted: #5a6880;
+  --accent: #d9500a;
+  --on-accent: #ffffff;
+  --line: #d3dae6;
+  --danger: #b3261e;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141c;
+    --surface: #19202b;
+    --surface-2: #26303f;
+    --ink: #eef2f8;
+    --muted: #9ba8bc;
+    --accent: #ff7d38;
+    --on-accent: #1a0d04;
+    --line: #313c4d;
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141c;
+  --surface: #19202b;
+  --surface-2: #26303f;
+  --ink: #eef2f8;
+  --muted: #9ba8bc;
+  --accent: #ff7d38;
+  --on-accent: #1a0d04;
+  --line: #313c4d;
+  --danger: #ff8a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.top {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 20px; flex: none;
+}
+.brand h1 { font-family: var(--font-display); font-size: 22px; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.brand p { margin: 0; font-size: 13px; color: var(--muted); }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  background: none; border: 0; border-bottom: 3px solid transparent;
+  padding: 8px 12px; cursor: pointer; font-weight: 700; color: var(--muted);
+}
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.view { flex: 1; min-height: 0; display: none; flex-direction: column; }
+.view.on { display: flex; }
+.wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+/* chat */
+.log { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 0; }
+.log .wrap { display: flex; flex-direction: column; gap: 8px; }
+.msg {
+  max-width: 82%; padding: 9px 14px; border-radius: 18px;
+  overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.msg.bot { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 6px; }
+.msg.me { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 6px; }
+.learn {
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 8px 0; display: none;
+}
+.learn.on { display: block; }
+.learn .wrap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.learn strong { color: var(--accent); }
+.composer { background: var(--surface); border-top: 1px solid var(--line); padding: 10px 0 12px; }
+.composer form { display: flex; gap: 8px; }
+.composer input {
+  flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--bg);
+}
+
+/* buttons */
+.btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+  padding: 8px 14px; cursor: pointer; font-weight: 700;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.small { padding: 5px 10px; font-size: 14px; }
+.btn.danger { color: var(--danger); }
+
+/* answers + bot views */
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 0 28px; }
+.scroll .wrap { display: flex; flex-direction: column; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.panel h2 { font-family: var(--font-display); font-size: 19px; margin: 0; text-wrap: balance; }
+.hint { margin: 0; font-size: 14px; color: var(--muted); }
+label { font-weight: 700; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+textarea, .field {
+  width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--bg); font-weight: 400; resize: vertical;
+}
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rule { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.rule:first-child { border-top: 0; padding-top: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { background: var(--surface-2); border-radius: 999px; padding: 2px 10px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.answers { margin: 0; padding-left: 18px; font-size: 15px; overflow-wrap: anywhere; }
+.status { font-size: 14px; color: var(--muted); min-height: 1.4em; margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .msg { animation: pop .16s ease-out; }
+  @keyframes pop { from { transform: translateY(4px); } to { transform: none; } }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="avatar" id="avatar" aria-hidden="true">B</div>
+    <div>
+      <h1 id="botTitle">Bolt</h1>
+      <p>Geen AI, geen limiet. Hij weet wat jij hem leert.</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-chat" data-view="chat">Chat</button>
+    <button class="tab" role="tab" id="tab-antwoorden" data-view="antwoorden">Antwoorden</button>
+    <button class="tab" role="tab" id="tab-bot" data-view="bot">Mijn bot</button>
+  </nav>
+</header>
+
+<section class="view" id="view-chat">
+  <div class="log" id="log"><div class="wrap" id="msgs"></div></div>
+  <div class="learn" id="learn">
+    <div class="wrap">
+      <span>Typ nu het antwoord dat ik moet geven op <strong id="learnPhrase"></strong></span>
+      <button class="btn small" id="skipLearn" type="button">Sla over</button>
+    </div>
+  </div>
+  <div class="composer">
+    <div class="wrap">
+      <form id="chatForm" autocomplete="off">
+        <input id="chatInput" type="text" placeholder="Typ een bericht" aria-label="Bericht" maxlength="300">
+        <button class="btn primary" type="submit">Stuur</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-antwoorden">
+  <div class="scroll"><div class="wrap">
+    <div class="panel">
+      <h2 id="formTitle">Nieuw antwoord toevoegen</h2>
+      <form id="ruleForm" class="panel" style="border:0;padding:0">
+        <label for="ruleTriggers">Als iemand dit zegt (één per regel)
+          <textarea id="ruleTriggers" rows="3" placeholder="wat is je lievelingsspel&#10;lievelingsspel"></textarea>
+        </label>
+        <label for="ruleAnswers">Dan antwoord ik (één per regel, ik kies er willekeurig één)
+          <textarea id="ruleAnswers" rows="3" placeholder="Fortnite natuurlijk!"></textarea>
+        </label>
+        <p class="hint">Zet {naam} in een antwoord om de naam van je bot te laten zien.</p>
+        <div class="row">
+          <button class="btn primary" type="submit" id="saveRule">Bewaar</button>
+          <button class="btn" type="button" id="cancelEdit" hidden>Annuleer</button>
+          <span class="status" id="ruleStatus" role="status"></span>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Wat je bot al weet</h2>
+        <span class="count" id="ruleCount"></span>
+      </div>
+      <div id="ruleList"></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="view-bot">
+  <div class="scroll"><div class="wrap">
+    <div class="panel">
+      <h2>Naam van je bot</h2>
+      <form id="nameForm" class="row">
+        <input class="field" id="botName" type="text" maxlength="24" aria-label="Naam van je bot" style="flex:1;min-width:140px">
+        <button class="btn primary" type="submit">Bewaar naam</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Meenemen naar een ander apparaat</h2>
+      <p class="hint">Je bot wordt per apparaat bewaard. Kopieer de code hier, open deze pagina op je andere apparaat en plak de code daar.</p>
+      <textarea id="backup" rows="4" aria-label="Code van je bot" placeholder="Plak hier een code van een ander apparaat"></textarea>
+      <div class="row">
+        <button class="btn" type="button" id="makeCode">Maak en kopieer code</button>
+        <button class="btn" type="button" id="loadCode">Laad geplakte code</button>
+      </div>
+      <p class="status" id="backupStatus" role="status"></p>
+    </div>
+    <div class="panel">
+      <h2>Opruimen</h2>
+      <div class="row">
+        <button class="btn" type="button" id="clearChat">Wis het gesprek</button>
+        <button class="btn danger" type="button" id="resetBot">Zet bot terug naar begin</button>
+      </div>
+      <p class="status" id="cleanStatus" role="status"></p>
+    </div>
+  </div></div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "eigenbot.v1";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function starterRules() {
+    return [
+      { id: uid(), triggers: ["hoi", "hallo", "hey", "yo", "hi"], answers: ["Hoi! Waar wil je over praten?", "Hey! Alles goed?"] },
+      { id: uid(), triggers: ["hoe gaat het", "alles goed", "hoe is het"], answers: ["Prima! Ik heb vandaag nog nul fouten gemaakt.", "Goed. En met jou?"] },
+      { id: uid(), triggers: ["wie ben je", "hoe heet je", "wat is je naam"], answers: ["Ik ben {naam}, jouw eigen chatbot."] },
+      { id: uid(), triggers: ["grap", "mop", "vertel een grap"], answers: ["Waarom nam de computer een jas mee? Omdat hij te veel Windows open had.", "Wat zegt een nul tegen een acht? Mooie riem!", "Waarom kan een fiets niet zelf staan? Omdat hij twee-moe is."] },
+      { id: uid(), triggers: ["wat kan je", "wat kun je", "help"], answers: ["Ik kan rekenen (3 + 4), de tijd en de datum vertellen, en alles antwoorden wat jij me leert. Typ iets wat ik niet ken en leer het me."] },
+      { id: uid(), triggers: ["bedankt", "dankje", "dank je", "thanks"], answers: ["Graag gedaan!"] },
+      { id: uid(), triggers: ["doei", "tot ziens", "bye", "later"], answers: ["Doei! Tot de volgende keer."] }
+    ];
+  }
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+
+  var PACK = [];
+  // Kennispakket 2: [id, trefwoorden gescheiden door |, antwoorden gescheiden door |]
+  var P2 = [
+    /* games */
+    ["mc-creeper", "creeper|creepers", "Een creeper sluipt stil naar je toe en ontploft. Katten houden creepers op afstand."],
+    ["mc-draak", "ender dragon|enderdraak|einddraak|eindbaas minecraft", "De Ender Dragon is de eindbaas van Minecraft en woont in de End. Maak eerst de end crystals op de torens kapot, anders geneest hij steeds."],
+    ["mc-nether", "nether|nether portal|netherportaal", "Een Nether-portaal maak je van obsidiaan: 4 breed en 5 hoog. De hoeken mag je weglaten, dan heb je 10 blokken nodig. Steek het aan met flint and steel."],
+    ["mc-diamant", "diamant|diamanten|diamonds", "Diamant zit diep onder de grond, het meest rond hoogte Y -59. Je hebt minstens een ijzeren pickaxe nodig om het te hakken."],
+    ["mc-obsidiaan", "obsidiaan|obsidian", "Obsidiaan ontstaat als water op een lavabron stroomt. Je kunt het alleen hakken met een diamanten of netherite pickaxe."],
+    ["mc-redstone", "redstone", "Redstone is de elektriciteit van Minecraft. Je bouwt er deuren, vallen, liften en zelfs rekenmachines mee."],
+    ["mc-enchant", "enchanten|enchanting|betoveren|enchanting table", "Een enchanting table maak je van 4 obsidiaan, 2 diamanten en 1 boek. Zet er 15 boekenkasten omheen voor de sterkste betoveringen van level 30."],
+    ["mc-loader", "fabric|forge|mod loader", "Fabric en Forge zijn mod loaders: programma's die mods in Minecraft laden. Een Fabric-mod werkt niet op Forge en andersom."],
+    ["mc-netherite", "netherite", "Netherite is sterker dan diamant. Je maakt het van ancient debris uit de Nether en het verbrandt niet in lava."],
+    ["fn-vbucks", "v bucks|vbucks", "V-Bucks zijn het geld in Fortnite, voor skins en de battle pass. Sites die gratis V-Bucks beloven zijn oplichting."],
+    ["fn-victory", "victory royale", "Een Victory Royale krijg je als jij of je team als laatste overblijft."],
+    ["fn-sweat", "sweat|tryhard|zweter", "Een sweat is een speler die elke pot vol voor de winst gaat, met snel bouwen en editen."],
+    ["fn-90s", "90s|nineties", "90s zijn snelle bochten van 90 graden waarmee je in Fortnite razendsnel omhoog bouwt."],
+    ["fn-piece", "piece control", "Piece control betekent dat jij de bouwstukken rond je tegenstander bezit, zodat jij bepaalt waar hij heen kan."],
+    ["fn-storm", "storm|zone", "De storm wordt steeds kleiner. Sta je erbuiten, dan krijg je schade. Draai op tijd de zone in."],
+    ["rb-robux", "robux", "Robux is het geld in Roblox. Sites die gratis Robux beloven zijn oplichting: vul daar nooit je wachtwoord in."],
+    ["rb-lua", "lua|luau|roblox script|scripten", "Scripts in Roblox schrijf je in Luau. Het simpelste script is: print(\"Hallo wereld\")."],
+    ["rb-studio", "roblox studio", "Roblox Studio is het gratis programma waarmee je Roblox-games bouwt. Met Play test je je spel meteen."],
+    ["rl-aerial", "aerial|aerials", "Voor een aerial spring je, trek je de neus van je auto omhoog en boost je naar de bal. Oefen eerst op ballen die laag hangen."],
+    ["rl-speedflip", "speedflip|speed flip", "Een speedflip is een schuine flip die je meteen afbreekt, zodat je snelheid houdt. Het is de snelste kickoff."],
+    ["rl-ranks", "rocket league ranks|ranks rocket league|ranks", "De ranks in Rocket League: Bronze, Silver, Gold, Platinum, Diamond, Champion, Grand Champion en Supersonic Legend."],
+    ["rl-boost", "boost|boost pads", "Een grote boostpad vult je boost tot 100. Een kleine geeft er 12."],
+    ["gm-fps", "fps", "FPS betekent frames per seconde: hoe vloeiend je spel loopt. Het betekent ook first-person shooter."],
+    ["gm-ping", "ping|laggen|lagt", "Ping is de tijd die een signaal nodig heeft om van jou naar de server te gaan. Lage ping is beter. Een kabel is meestal stabieler dan wifi."],
+    ["gm-npc", "npc", "Een NPC is een personage dat door de computer wordt bestuurd."],
+    ["gm-hitbox", "hitbox", "Een hitbox is het onzichtbare vak rond een personage. Raak je dat vak, dan telt het als raak."],
+    ["gm-bug", "bug|glitch", "Een bug is een fout in de code. Een glitch is wat je daardoor in het spel ziet gebeuren."],
+    ["gm-engine", "game engine|unity|unreal|godot", "Een game engine is het programma waarin je een spel bouwt. Bekende zijn Unity, Unreal Engine, Godot en Roblox Studio."],
+    ["gm-code", "programmeren|coderen|code leren|leren programmeren", "Programmeren leer je door kleine dingen te maken en ze steeds iets uit te breiden. Begin met iets wat je zelf wilt spelen."],
+    ["gm-js", "javascript", "JavaScript is de taal waarmee webpagina's dingen doen. Deze chatbot is er ook in gemaakt."],
+    ["gm-python", "python", "Python is een programmeertaal die makkelijk leest. Hij wordt veel gebruikt om te leren programmeren en voor AI."],
+    ["gm-html", "html|css", "HTML bepaalt wat er op een webpagina staat. CSS bepaalt hoe het eruitziet."],
+    ["gm-gg", "gg", "GG! Dat betekent good game."],
+    ["gm-afk", "afk", "AFK betekent away from keyboard: je bent even weg van je scherm."],
+    ["gm-nerf", "nerf|buff", "Een nerf maakt iets zwakker in een update. Een buff maakt het juist sterker."],
+    ["gm-meta", "meta", "De meta is wat op dit moment het sterkst is in een spel: de wapens en tactieken die bijna iedereen gebruikt."],
+    ["gm-respawn", "respawn|respawnen|spawnen", "Respawnen is opnieuw in het spel komen nadat je bent uitgeschakeld."],
+    ["gm-beste", "beste game|beste spel", "De beste game is die van jou, zodra hij af is."],
+    /* basketbal en sport */
+    ["bb-punten", "punten|driepunter|hoeveel punten|puntentelling", "Een vrije worp is 1 punt. Een schot binnen de driepuntslijn is 2 punten. Daarbuiten is het 3 punten."],
+    ["bb-spelers", "hoeveel spelers|spelers per team", "Bij basketbal staan er 5 spelers per team op het veld."],
+    ["bb-ringhoogte", "hoe hoog is de ring|ringhoogte|hoogte ring|hoe hoog hangt de ring|hoe hoog is een basket", "Een officiële ring hangt op 3,05 meter."],
+    ["bb-tijd", "kwarten|hoe lang duurt een wedstrijd|speeltijd", "In Europa speel je 4 kwarten van 10 minuten. In de NBA zijn het 4 kwarten van 12 minuten."],
+    ["bb-shotclock", "shotclock|shot clock", "De shotclock is 24 seconden. Binnen die tijd moet je team schieten en de ring raken."],
+    ["bb-lopen", "lopen met de bal|travel|traveling|loopfout", "Lopen is een fout: je mag maximaal twee stappen zetten zonder te dribbelen."],
+    ["bb-double", "double dribble|dubbele dribbel|tweede dribbel", "Double dribble: je stopt met dribbelen, pakt de bal vast en begint opnieuw. Dat mag niet. Met twee handen tegelijk dribbelen ook niet."],
+    ["bb-fouten", "persoonlijke fout|persoonlijke fouten|foul|fouls|hoeveel fouten", "In Europa lig je eruit na 5 persoonlijke fouten. In de NBA na 6."],
+    ["bb-posities", "posities|positie|welke posities", "De vijf posities zijn point guard, shooting guard, small forward, power forward en center."],
+    ["bb-pg", "point guard|spelverdeler", "De point guard brengt de bal op en verdeelt het spel. Je hebt er een goede dribbel en overzicht voor nodig."],
+    ["bb-center", "center", "De center is meestal de langste speler. Hij speelt dicht bij de ring, pakt rebounds en blokt schoten."],
+    ["bb-layup", "layup|lay up|layups", "Rechter layup: stap rechts, stap links, zet af met links en leg de bal met rechts via het vierkant op het bord. Links doe je alles andersom."],
+    ["bb-schieten", "schieten|schot|shot|beef|schiettechniek", "Onthoud BEEF: Balance (stevig staan), Eyes (kijk naar de ring), Elbow (elleboog onder de bal) en Follow-through (pols nawijzen naar de ring).", "Schiet eerst dichtbij met één hand en ga pas naar achteren als je er daar 8 van de 10 raakt."],
+    ["bb-dribbelen", "dribbelen|dribbel|dribble|dribbels", "Dribbel laag, met je vingertoppen en niet met je handpalm. Kijk omhoog in plaats van naar de bal en oefen je linkerhand net zo veel als rechts."],
+    ["bb-crossover", "crossover", "Bij een crossover stuiter je de bal laag en snel van de ene hand naar de andere, zodat je verdediger de verkeerde kant op gaat."],
+    ["bb-verdedigen", "verdedigen|verdediging|defense|verdediger", "Verdedigen: zit laag, maak schuifpassen zonder je voeten te kruisen, blijf tussen je man en de ring en kijk naar zijn heup in plaats van naar de bal."],
+    ["bb-rebound", "rebound|rebounds|box out|uitblokken", "Voor een rebound blok je eerst uit: zet je rug tegen je tegenstander en spring daarna pas naar de bal."],
+    ["bb-pick", "pick and roll|screen|blok zetten", "Bij een pick and roll zet een medespeler een blok tegen jouw verdediger. Jij dribbelt erlangs en hij rolt door naar de ring."],
+    ["bb-dunk", "dunk|dunken", "Een dunk is de bal van boven door de ring duwen. Je moet daarvoor ruim boven 3,05 meter kunnen komen."],
+    ["bb-vrijeworp", "vrije worp|vrije worpen|free throw", "De vrijeworplijn ligt 4,60 meter van het bord. Doe elke keer precies dezelfde routine voordat je schiet."],
+    ["bb-driepunt", "driepuntslijn|driepuntlijn", "De driepuntslijn ligt in Europa op 6,75 meter van de ring. In de NBA is dat 7,24 meter."],
+    ["bb-nba", "nba", "De NBA is de Amerikaanse basketbalcompetitie met 30 teams."],
+    ["bb-jordan", "michael jordan|jordan", "Michael Jordan won 6 NBA-titels met de Chicago Bulls en droeg nummer 23."],
+    ["bb-lebron", "lebron|lebron james", "LeBron James is de speler met de meeste punten ooit in de NBA."],
+    ["bb-curry", "curry|stephen curry|steph curry", "Stephen Curry heeft de meeste driepunters ooit gemaakt in de NBA."],
+    ["bb-uitvinder", "wie heeft basketbal uitgevonden|uitvinder basketbal|basketbal uitgevonden", "Basketbal is in 1891 bedacht door James Naismith. De eerste ringen waren perzikmanden."],
+    ["bb-bal", "balmaat|welke bal|maat bal|welke maat bal", "Mannen spelen met maat 7. Vrouwen en jeugd spelen met maat 6 en kinderen tot ongeveer 11 jaar met maat 5."],
+    ["bb-training", "training|oefening|oefeningen|trainen|drill|drills", "Oefening: 50 schoten van dichtbij met één hand, recht voor de ring.", "Oefening: 2 minuten dribbelen met je zwakke hand zonder naar de bal te kijken.", "Oefening: 20 layups rechts en 20 links, zonder te stoppen.", "Oefening: 3 keer 30 seconden laag schuifpassen van links naar rechts.", "Oefening: schiet vanaf 5 plekken rond de ring en ga pas door als je er 3 achter elkaar raakt."],
+    ["bb-opwarmen", "opwarmen|warming up", "Opwarmen: 3 minuten rustig joggen of touwtjespringen, daarna armen zwaaien, uitvalspassen en een paar makkelijke layups."],
+    ["bb-springen", "hoger springen|sprongkracht", "Hoger springen train je met squats, uitvalspassen, touwtjespringen en sprongen op een stevige verhoging. Bouw het rustig op."],
+    ["sp-voetbal", "voetbal", "Bij voetbal staan er 11 spelers per team op het veld en duurt een wedstrijd 2 keer 45 minuten."],
+    ["sp-olympisch", "olympische spelen|olympisch", "De Olympische Spelen zijn elke vier jaar. De vijf ringen staan voor de werelddelen die meedoen."],
+    ["sp-marathon", "marathon", "Een marathon is 42,195 kilometer."],
+    /* grappen, raadsels, weetjes */
+    ["fun-grap2", "nog een grap|andere grap|nog een mop|meer grappen|nog een", "Wat is geel en kan niet zwemmen? Een bulldozer.", "Twee tomaten steken de weg over. Eén wordt platgereden. Zegt de ander: kom je, ketchup?", "Wat zegt de ene muur tegen de andere? Ik zie je op de hoek.", "Waarom ging het rekenboek naar de dokter? Het had te veel problemen.", "Waarom zijn spoken slechte leugenaars? Je kijkt dwars door ze heen.", "Waarom ging de creeper niet naar het feest? Hij was bang dat hij uit elkaar zou knallen van plezier."],
+    ["fun-raadsel", "raadsel|raadsels|raadseltje", "Wat heeft tanden maar kan niet bijten? Een kam.", "Wat wordt natter terwijl het droogt? Een handdoek.", "Wat heeft een hals maar geen hoofd? Een fles.", "Ik heb steden maar geen huizen en zeeën zonder water. Wat ben ik? Een landkaart.", "Wat gaat omhoog en komt nooit meer naar beneden? Je leeftijd.", "Wat heeft vier poten maar kan niet lopen? Een tafel."],
+    ["fun-weetje", "weetje|weetjes|feitje|vertel iets", "Een octopus heeft drie harten.", "Honing bederft niet. In oude Egyptische graven is honing gevonden die nog eetbaar was.", "Een dag op Venus duurt langer dan een jaar op Venus.", "Haaien bestaan al langer dan bomen.", "Een basketbalring is bijna twee keer zo breed als de bal: 45 centimeter tegen 24 centimeter.", "Bananen zijn een heel klein beetje radioactief, door het kalium dat erin zit."],
+    ["fun-munt", "kop of munt", "Kop.", "Munt."],
+    ["fun-dobbel", "dobbelsteen|gooi een dobbelsteen|dobbelen", "Je gooit 1.", "Je gooit 2.", "Je gooit 3.", "Je gooit 4.", "Je gooit 5.", "Je gooit 6."],
+    ["fun-sps", "steen papier schaar", "Steen.", "Papier.", "Schaar."],
+    ["fun-verveel", "verveel|ik verveel me|wat zal ik doen", "Ga 50 schoten nemen op je basket.", "Bedenk een nieuwe missie voor je GTA-spel.", "Leer mij vijf nieuwe antwoorden onder Antwoorden.", "Teken een level voor Elite Commando op papier."],
+    ["fun-robot", "ben je een robot|ben je een ai|ben je echt|ben je een mens", "Ik ben een chatbot met vaste antwoorden. Ik denk niet echt na: ik zoek trefwoorden in wat je typt."],
+    ["fun-slim", "ben je slim|ben je dom", "Ik ben precies zo slim als wat jij en Claude in mij hebben gezet."],
+    ["fun-oud", "hoe oud ben je", "Ik ben geboren op 16 november 2026."],
+    ["fun-kleur", "lievelingskleur", "Oranje, net als een basketbal."],
+    ["fun-haha", "haha|lol|hahaha", "Fijn dat je lacht."],
+    ["fun-morgen", "goedemorgen|goeiemorgen", "Goedemorgen! Wat gaan we doen vandaag?"],
+    ["fun-nacht", "welterusten|slaap lekker|truste", "Welterusten!"],
+    /* school */
+    ["sc-nl", "hoofdstad van nederland|hoofdstad nederland", "Amsterdam is de hoofdstad van Nederland. De regering zit in Den Haag."],
+    ["sc-be", "hoofdstad van belgie|hoofdstad belgie", "Brussel."],
+    ["sc-de", "hoofdstad van duitsland|hoofdstad duitsland", "Berlijn."],
+    ["sc-fr", "hoofdstad van frankrijk|hoofdstad frankrijk", "Parijs."],
+    ["sc-es", "hoofdstad van spanje|hoofdstad spanje", "Madrid."],
+    ["sc-it", "hoofdstad van italie|hoofdstad italie", "Rome."],
+    ["sc-uk", "hoofdstad van engeland|hoofdstad engeland", "Londen."],
+    ["sc-us", "hoofdstad van amerika|hoofdstad amerika|hoofdstad van de verenigde staten", "Washington D.C., en dus niet New York."],
+    ["sc-jp", "hoofdstad van japan|hoofdstad japan", "Tokio."],
+    ["sc-cn", "hoofdstad van china|hoofdstad china", "Peking."],
+    ["sc-prov", "provincies|hoeveel provincies", "Nederland heeft 12 provincies: Groningen, Friesland, Drenthe, Overijssel, Flevoland, Gelderland, Utrecht, Noord-Holland, Zuid-Holland, Zeeland, Noord-Brabant en Limburg."],
+    ["sc-inw", "inwoners nederland|hoeveel inwoners", "In Nederland wonen ongeveer 18 miljoen mensen."],
+    ["sc-planeten", "planeten|zonnestelsel|hoeveel planeten", "Er zijn 8 planeten: Mercurius, Venus, Aarde, Mars, Jupiter, Saturnus, Uranus en Neptunus."],
+    ["sc-jupiter", "grootste planeet|jupiter", "Jupiter is de grootste planeet. Alle andere planeten passen er samen in."],
+    ["sc-zon", "zon|de zon", "De zon is een ster en staat ongeveer 150 miljoen kilometer van de aarde. Het licht doet er ruim 8 minuten over."],
+    ["sc-maan", "maan|de maan", "De maan staat gemiddeld 384.400 kilometer van de aarde. In 1969 zette Neil Armstrong als eerste mens een voet op de maan."],
+    ["sc-mars", "mars", "Mars is de rode planeet. De kleur komt van roest in het stof op de grond."],
+    ["sc-zwartgat", "zwart gat|zwarte gaten", "Een zwart gat heeft zo veel zwaartekracht dat zelfs licht er niet uit kan ontsnappen."],
+    ["sc-licht", "lichtsnelheid|snelheid van het licht", "Licht gaat ongeveer 300.000 kilometer per seconde."],
+    ["sc-continenten", "continenten|werelddelen", "Er zijn 7 werelddelen: Europa, Azië, Afrika, Noord-Amerika, Zuid-Amerika, Oceanië en Antarctica."],
+    ["sc-oceanen", "oceanen|oceaan", "Er zijn 5 oceanen: de Grote Oceaan, de Atlantische Oceaan, de Indische Oceaan, de Noordelijke IJszee en de Zuidelijke Oceaan."],
+    ["sc-everest", "hoogste berg|mount everest|everest", "De Mount Everest is de hoogste berg op aarde: ongeveer 8.849 meter."],
+    ["sc-rivier", "langste rivier|nijl|amazone", "De Nijl geldt meestal als de langste rivier, ongeveer 6.650 kilometer. Volgens sommige metingen is de Amazone langer."],
+    ["sc-vinvis", "grootste dier|blauwe vinvis", "De blauwe vinvis is het grootste dier dat ooit heeft geleefd: tot ongeveer 30 meter lang."],
+    ["sc-snelst", "snelste dier|jachtluipaard|slechtvalk", "Het snelste landdier is het jachtluipaard, met ruim 100 km/u. De slechtvalk haalt in een duikvlucht meer dan 300 km/u."],
+    ["sc-water", "kookpunt|vriespunt|wanneer kookt water|wanneer bevriest water", "Water bevriest bij 0 graden Celsius en kookt bij 100 graden Celsius."],
+    ["sc-foto", "fotosynthese", "Bij fotosynthese maken planten suiker en zuurstof uit zonlicht, water en koolstofdioxide."],
+    ["sc-zwaarte", "zwaartekracht", "Zwaartekracht is de kracht waarmee de aarde alles naar zich toe trekt. Op de maan is die zes keer zo klein."],
+    ["sc-dino", "dinosaurus|dinosaurussen|dino", "De dinosaurussen stierven ongeveer 66 miljoen jaar geleden uit, na de inslag van een grote meteoriet. Vogels stammen van ze af."],
+    ["sc-pi", "pi", "Pi is ongeveer 3,14159. Je gebruikt het voor cirkels: omtrek is pi keer de diameter."],
+    ["sc-tafels", "tafels|tafel van|keersommen", "Typ een keersom, zoals 7 keer 8, dan reken ik hem uit."],
+    ["sc-procent", "procent|procenten", "Procent betekent per honderd. 25 procent van 80 reken je uit als 80 gedeeld door 100, keer 25. Dat is 20."],
+    ["sc-breuken", "breuk|breuken", "Bij een breuk is het bovenste getal de teller en het onderste de noemer. Een half is hetzelfde als twee vierde."],
+    ["sc-opp", "oppervlakte", "De oppervlakte van een rechthoek is lengte keer breedte."],
+    ["sc-omtrek", "omtrek", "De omtrek is alle zijden bij elkaar opgeteld. Bij een rechthoek: 2 keer de lengte plus 2 keer de breedte."],
+    ["sc-priem", "priemgetal|priemgetallen", "Een priemgetal kun je alleen delen door 1 en door zichzelf. De eerste zijn 2, 3, 5, 7, 11 en 13."],
+    ["sc-dt", "d of t|dt|kofschip|t kofschip", "Gebruik 't kofschip: eindigt de stam op t, k, f, s, ch of p, dan krijgt de verleden tijd een t (werkte). Anders een d (speelde)."],
+    ["sc-woord", "werkwoord|zelfstandig naamwoord|bijvoeglijk naamwoord|woordsoorten", "Een werkwoord is iets wat je doet (lopen). Een zelfstandig naamwoord is een ding, dier of mens (bal). Een bijvoeglijk naamwoord zegt er iets over (ronde bal)."],
+    ["sc-engels", "engels|in het engels", "Een paar Engelse woorden: hello is hallo, thank you is dank je, ball is bal, to win is winnen, friend is vriend."],
+    ["sc-duits", "duits|in het duits", "Een paar Duitse woorden: hallo is Hallo, dank je is danke, bal is Ball, vriend is Freund, tot ziens is tschüss."],
+    ["sc-frans", "frans|in het frans", "Een paar Franse woorden: hallo is bonjour, dank je is merci, bal is ballon, vriend is ami, tot ziens is au revoir."],
+    ["sc-wo2", "tweede wereldoorlog|wo2", "De Tweede Wereldoorlog duurde van 1939 tot 1945. Nederland was bezet van mei 1940 tot mei 1945. Op 5 mei vieren we de bevrijding."],
+    ["sc-seizoenen", "seizoenen|seizoen", "De vier seizoenen zijn lente, zomer, herfst en winter."],
+    ["sc-jaar", "dagen in een jaar|schrikkeljaar|hoeveel dagen heeft een jaar", "Een jaar heeft 365 dagen. Een schrikkeljaar heeft er 366, met 29 februari erbij."],
+    ["sc-regenboog", "regenboog|kleuren van de regenboog", "De kleuren van de regenboog: rood, oranje, geel, groen, blauw, indigo en violet."],
+    ["sc-toets", "toets|leren voor een toets|proefwerk|huiswerk", "Tip voor een toets: leer in stukjes van 20 minuten, overhoor jezelf zonder te spieken en begin een paar dagen van tevoren."]
+  ];
+  P2.forEach(function (r) {
+    PACK.push({ id: "p2-" + r[0], triggers: r[1].split("|"), answers: r.slice(2).join("|").split("|") });
+  });
+
+  function addPack() {
+    if (!Array.isArray(state.seen)) state.seen = [];
+    PACK.forEach(function (p) {
+      if (state.seen.indexOf(p.id) !== -1) return;
+      state.rules.push({ id: uid(), triggers: p.triggers.slice(), answers: p.answers.slice() });
+      state.seen.push(p.id);
+    });
+  }
+
+  var state = { name: "Bolt", rules: starterRules(), chat: [], seen: [] };
+  var pending = null;   // sentence the bot is waiting to learn an answer for
+  var editing = null;   // id of the rule being edited
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) apply(JSON.parse(raw));
+    } catch (e) { /* storage unavailable: run from memory */ }
+    addPack();
+    save();
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ name: state.name, rules: state.rules, chat: state.chat.slice(-100), seen: state.seen }));
+    } catch (e) { /* ignore */ }
+  }
+  function apply(data) {
+    if (!data || typeof data !== "object") return false;
+    var rules = [];
+    if (Array.isArray(data.rules)) {
+      data.rules.forEach(function (r) {
+        if (!r) return;
+        var t = cleanList(r.triggers).map(norm).filter(Boolean);
+        var a = cleanList(r.answers);
+        if (t.length && a.length) rules.push({ id: uid(), triggers: t, answers: a });
+      });
+    }
+    if (!rules.length && !Array.isArray(data.rules)) return false;
+    state.rules = rules;
+    state.seen = Array.isArray(data.seen) ? data.seen.map(String) : [];
+    if (typeof data.name === "string" && data.name.trim()) state.name = data.name.trim().slice(0, 24);
+    if (Array.isArray(data.chat)) {
+      state.chat = data.chat.filter(function (m) { return m && typeof m.text === "string"; })
+        .map(function (m) { return { who: m.who === "me" ? "me" : "bot", text: m.text.slice(0, 600) }; }).slice(-100);
+    }
+    return true;
+  }
+  function cleanList(v) {
+    if (!Array.isArray(v)) return [];
+    return v.map(function (s) { return String(s).trim().slice(0, 300); }).filter(Boolean);
+  }
+
+  // lower case, no accents, no punctuation
+  function norm(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9+\-*\/:.,\s]/g, " ").replace(/[.,?!]+(\s|$)/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function fill(text) { return text.split("{naam}").join(state.name); }
+
+  function calc(n) {
+    var m = n.match(/(-?\d+(?:[.,]\d+)?)\s*(\+|-|\*|x|\/|:|plus|min|keer|gedeeld door)\s*(-?\d+(?:[.,]\d+)?)/);
+    if (!m) return null;
+    var a = parseFloat(m[1].replace(",", ".")), b = parseFloat(m[3].replace(",", ".")), op = m[2], r;
+    if (op === "+" || op === "plus") r = a + b;
+    else if (op === "-" || op === "min") r = a - b;
+    else if (op === "*" || op === "x" || op === "keer") r = a * b;
+    else { if (b === 0) return "Delen door nul kan niet."; r = a / b; }
+    r = Math.round(r * 10000) / 10000;
+    return "Dat is " + String(r).replace(".", ",") + ".";
+  }
+
+  function reply(text) {
+    var n = norm(text);
+    if (!n) return { text: "Typ eens iets met letters of cijfers." };
+    var padded = " " + n + " ", best = null, bestScore = 0;
+    state.rules.forEach(function (r) {
+      r.triggers.forEach(function (t) {
+        var score = 0;
+        if (n === t) score = 1000 + t.length;
+        else if (padded.indexOf(" " + t + " ") !== -1) score = t.length;
+        if (score > bestScore) { bestScore = score; best = r; }
+      });
+    });
+    if (best) return { text: fill(pick(best.answers)) };
+    var sum = calc(n);
+    if (sum) return { text: sum };
+    var now = new Date();
+    if (/\b(hoe laat|tijd)\b/.test(n)) return { text: "Het is " + now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) + "." };
+    if (/\b(welke dag|datum|vandaag)\b/.test(n)) return { text: "Het is " + now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "." };
+    return { text: "Dat weet ik nog niet. Wat had ik moeten antwoorden?", unknown: n };
+  }
+
+  /* ---------- chat ---------- */
+  function addMsg(who, text, keep) {
+    var m = { who: who, text: text };
+    if (keep !== false) { state.chat.push(m); save(); }
+    drawMsg(m);
+  }
+  function drawMsg(m) {
+    var d = document.createElement("div");
+    d.className = "msg " + m.who;
+    d.textContent = m.text;
+    $("msgs").appendChild(d);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+  function drawChat() {
+    $("msgs").textContent = "";
+    if (!state.chat.length) {
+      state.chat.push({ who: "bot", text: "Hoi, ik ben " + state.name + ". Zeg iets tegen me. Als ik het niet weet, kun jij me het antwoord leren." });
+    }
+    state.chat.forEach(drawMsg);
+  }
+  function setPending(p) {
+    pending = p;
+    $("learn").classList.toggle("on", !!p);
+    $("learnPhrase").textContent = p ? "“" + p + "”" : "";
+    $("chatInput").placeholder = p ? "Typ het goede antwoord" : "Typ een bericht";
+  }
+
+  $("chatForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = $("chatInput").value.trim();
+    if (!text) return;
+    $("chatInput").value = "";
+    addMsg("me", text);
+    if (pending) {
+      state.rules.push({ id: uid(), triggers: [pending], answers: [text] });
+      var learned = pending;
+      setPending(null);
+      save();
+      drawRules();
+      addMsg("bot", "Onthouden. Als je weer “" + learned + "” zegt, weet ik het antwoord.");
+      return;
+    }
+    var r = reply(text);
+    addMsg("bot", r.text);
+    if (r.unknown) setPending(r.unknown);
+  });
+  $("skipLearn").addEventListener("click", function () {
+    setPending(null);
+    addMsg("bot", "Oké, die slaan we over.");
+    $("chatInput").focus();
+  });
+
+  /* ---------- answers ---------- */
+  function lines(v) { return v.split("\n").map(function (s) { return s.trim(); }).filter(Boolean); }
+
+  function drawRules() {
+    var list = $("ruleList");
+    list.textContent = "";
+    $("ruleCount").textContent = state.rules.length + (state.rules.length === 1 ? " antwoord" : " antwoorden");
+    if (!state.rules.length) {
+      var p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = "Je bot weet nog niets. Voeg hierboven een antwoord toe.";
+      list.appendChild(p);
+      return;
+    }
+    state.rules.slice().reverse().forEach(function (r) {
+      var box = document.createElement("div"); box.className = "rule";
+      var chips = document.createElement("div"); chips.className = "chips";
+      r.triggers.forEach(function (t) {
+        var c = document.createElement("span"); c.className = "chip"; c.textContent = t; chips.appendChild(c);
+      });
+      var ul = document.createElement("ul"); ul.className = "answers";
+      r.answers.forEach(function (a) { var li = document.createElement("li"); li.textContent = a; ul.appendChild(li); });
+      var row = document.createElement("div"); row.className = "row";
+      var edit = document.createElement("button"); edit.className = "btn small"; edit.type = "button"; edit.textContent = "Bewerk";
+      edit.addEventListener("click", function () { startEdit(r.id); });
+      var del = document.createElement("button"); del.className = "btn small danger"; del.type = "button"; del.textContent = "Verwijder";
+      del.addEventListener("click", function () {
+        if (del.dataset.sure) {
+          state.rules = state.rules.filter(function (x) { return x.id !== r.id; });
+          if (editing === r.id) stopEdit();
+          save(); drawRules();
+        } else { del.dataset.sure = "1"; del.textContent = "Zeker weten?"; }
+      });
+      row.appendChild(edit); row.appendChild(del);
+      box.appendChild(chips); box.appendChild(ul); box.appendChild(row);
+      list.appendChild(box);
+    });
+  }
+  function startEdit(id) {
+    var r = state.rules.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    editing = id;
+    $("ruleTriggers").value = r.triggers.join("\n");
+    $("ruleAnswers").value = r.answers.join("\n");
+    $("formTitle").textContent = "Antwoord bewerken";
+    $("cancelEdit").hidden = false;
+    $("ruleStatus").textContent = "";
+    $("ruleTriggers").focus();
+    $("formTitle").scrollIntoView({ block: "start" });
+  }
+  function stopEdit() {
+    editing = null;
+    $("ruleTriggers").value = ""; $("ruleAnswers").value = "";
+    $("formTitle").textContent = "Nieuw antwoord toevoegen";
+    $("cancelEdit").hidden = true;
+  }
+  $("cancelEdit").addEventListener("click", function () { stopEdit(); $("ruleStatus").textContent = ""; });
+  $("ruleForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = lines($("ruleTriggers").value).map(norm).filter(Boolean);
+    var a = lines($("ruleAnswers").value);
+    if (!t.length || !a.length) { $("ruleStatus").textContent = "Vul allebei de vakken in."; return; }
+    if (editing) {
+      state.rules.forEach(function (r) { if (r.id === editing) { r.triggers = t; r.answers = a; } });
+    } else {
+      state.rules.push({ id: uid(), triggers: t, answers: a });
+    }
+    stopEdit(); save(); drawRules();
+    $("ruleStatus").textContent = "Bewaard.";
+  });
+
+  /* ---------- my bot ---------- */
+  function drawName() {
+    $("botTitle").textContent = state.name;
+    $("avatar").textContent = state.name.charAt(0).toUpperCase();
+    $("botName").value = state.name;
+  }
+  $("nameForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var n = $("botName").value.trim();
+    if (!n) return;
+    state.name = n.slice(0, 24);
+    save(); drawName();
+  });
+  $("makeCode").addEventListener("click", function () {
+    var code = JSON.stringify({ name: state.name, seen: state.seen, rules: state.rules.map(function (r) { return { triggers: r.triggers, answers: r.answers }; }) });
+    $("backup").value = code;
+    $("backup").select();
+    var done = function (ok) { $("backupStatus").textContent = ok ? "Code gekopieerd." : "Code staat in het vak. Selecteer en kopieer hem zelf."; };
+    try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); }
+    catch (err) { done(false); }
+  });
+  $("loadCode").addEventListener("click", function () {
+    var ok = false;
+    try { ok = apply(JSON.parse($("backup").value)); } catch (err) { ok = false; }
+    if (!ok) { $("backupStatus").textContent = "Deze code klopt niet. Kopieer hem opnieuw op je andere apparaat."; return; }
+    addPack(); save(); drawName(); drawRules();
+    $("backupStatus").textContent = "Geladen: " + state.rules.length + " antwoorden.";
+  });
+  $("clearChat").addEventListener("click", function () {
+    state.chat = []; setPending(null); drawChat(); save();
+    $("cleanStatus").textContent = "Gesprek gewist.";
+  });
+  $("resetBot").addEventListener("click", function () {
+    var b = $("resetBot");
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Zeker weten? Alles wat je leerde verdwijnt"; return; }
+    delete b.dataset.sure; b.textContent = "Zet bot terug naar begin";
+    state = { name: "Bolt", rules: starterRules(), chat: [], seen: [] };
+    addPack();
+    setPending(null); stopEdit(); save(); drawName(); drawRules(); drawChat();
+    $("cleanStatus").textContent = "Bot staat weer op het begin.";
+  });
+
+  /* ---------- tabs ---------- */
+  var VIEWS = ["chat", "antwoorden", "bot"];
+  function show() {
+    var v = location.hash.replace("#", "");
+    if (VIEWS.indexOf(v) === -1) v = "chat";
+    VIEWS.forEach(function (name) {
+      $("view-" + name).classList.toggle("on", name === v);
+      $("tab-" + name).setAttribute("aria-selected", name === v ? "true" : "false");
+    });
+    if (v === "chat") $("log").scrollTop = $("log").scrollHeight;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+    t.addEventListener("click", function () {
+      if (location.hash === "#" + t.dataset.view) show(); else location.hash = t.dataset.view;
+    });
+  });
+  window.addEventListener("hashchange", show);
+
+  load();
+  drawName(); drawRules(); drawChat(); show();
+})();
+</script>
+</body>
+</html>

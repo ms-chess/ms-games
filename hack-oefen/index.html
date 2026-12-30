@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hack-oefenomgeving 🔓</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --border:#2a2f3a; --text:#e6e8ec; --muted:#9aa3b2;
+    --accent:#ff5c5c; --accent2:#5ce1ff; --ok:#4ade80; --warn:#fbbf24;
+    box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:inherit}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+  body{padding:24px 16px 60px;max-width:720px;margin:0 auto}
+  h1{font-size:1.5rem;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:24px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+  .card h2{margin-top:0;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .badge{font-size:.7rem;padding:2px 8px;border-radius:99px;background:rgba(255,92,92,.15);color:var(--accent);font-weight:600}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  input,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0d0f13;color:var(--text);font-size:.95rem}
+  button{margin-top:12px;padding:10px 16px;border:none;border-radius:8px;background:var(--accent2);color:#00131a;font-weight:600;cursor:pointer}
+  button:hover{opacity:.9}
+  .result{margin-top:14px;padding:12px;border-radius:8px;background:#0d0f13;border:1px solid var(--border);min-height:20px;overflow-x:auto}
+  .ok{color:var(--ok)} .fail{color:var(--accent)}
+  details{margin-top:14px;background:#0d0f13;border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+  summary{cursor:pointer;color:var(--accent2);font-size:.9rem}
+  details p{font-size:.88rem;color:var(--muted);line-height:1.5}
+  code{background:#232733;padding:1px 5px;border-radius:4px;font-size:.85em}
+  .comments{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .comment{background:#0d0f13;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<h1>🔓 Hack-oefenomgeving</h1>
+<p class="sub">Alles hier is expres kapot gemaakt. Draai dit lokaal, probeer het te breken, en klap de uitleg open om te snappen waarom het werkt.</p>
+
+<!-- SQLi login -->
+<div class="card">
+  <h2>1. Kapotte login <span class="badge">SQL-injectie</span></h2>
+  <p style="color:var(--muted);font-size:.9rem">Echt wachtwoord: <code>zwaargeheim123</code>. Probeer eens in te loggen zónder dat wachtwoord te weten.</p>
+  <label>Gebruikersnaam</label>
+  <input id="u" placeholder="admin">
+  <label>Wachtwoord</label>
+  <input id="p" placeholder="••••••">
+  <button onclick="tryLogin()">Inloggen</button>
+  <div class="result" id="loginResult">nog niet geprobeerd</div>
+  <details>
+    <summary>Hoe werkt deze bug?</summary>
+    <p>Achter de schermen bouwt de server (hier gesimuleerd) een query als:<br>
+    <code>SELECT * FROM users WHERE user='...' AND pass='...'</code><br>
+    Jouw invoer wordt direct in die tekst geplakt. Vul bij gebruikersnaam <code>admin' --</code> in (wat dan ook als wachtwoord) en de rest van de query wordt "uitgecommentarieerd" — het wachtwoordcheck vervalt.<br>
+    <b>Fix:</b> nooit invoer direct in een query plakken. Gebruik <i>prepared statements</i> / parameterized queries, zodat invoer altijd als data behandeld wordt, nooit als code.</p>
+  </details>
+</div>
+
+<!-- XSS comments -->
+<div class="card">
+  <h2>2. Reactievak <span class="badge">XSS</span></h2>
+  <p style="color:var(--muted);font-size:.9rem">Plaats een reactie. Probeer eens HTML of een <code>&lt;script&gt;</code> erin te zetten.</p>
+  <label>Jouw naam</label>
+  <input id="cn" placeholder="Naam">
+  <label>Reactie</label>
+  <textarea id="cm" rows="2" placeholder="Typ hier..."></textarea>
+  <button onclick="addComment()">Plaatsen</button>
+  <div class="comments" id="comments"></div>
+  <details>
+    <summary>Hoe werkt deze bug?</summary>
+    <p>De pagina zet jouw tekst direct in de HTML van de pagina (via <code>innerHTML</code>), zonder het eerst "onschadelijk" te maken. Typ bijvoorbeeld <code>&lt;img src=x onerror="alert('gehackt!')"&gt;</code> als reactie en plaats 'm — de browser voert die code meteen uit.<br>
+    In het echt kan een aanvaller zo cookies stelen of acties uitvoeren namens een ander die de pagina bekijkt.<br>
+    <b>Fix:</b> gebruik <code>textContent</code> in plaats van <code>innerHTML</code>, of "escape" HTML-tekens (<code>&lt;</code> → <code>&amp;lt;</code>) voordat je invoer toont.</p>
+  </details>
+</div>
+
+<!-- URL param XSS -->
+<div class="card">
+  <h2>3. Zoekbalk <span class="badge">Reflected XSS</span></h2>
+  <p style="color:var(--muted);font-size:.9rem">Deze zoekbalk toont "Je zocht naar: ..." direct terug op de pagina.</p>
+  <label>Zoekterm</label>
+  <input id="sq" placeholder="bijv. sneakers">
+  <button onclick="doSearch()">Zoeken</button>
+  <div class="result" id="searchResult"></div>
+  <details>
+    <summary>Hoe werkt deze bug?</summary>
+    <p>Precies dezelfde fout als bij het reactievak, maar dit type heet "reflected" omdat de kwaadaardige invoer meestal via een link wordt gestuurd (bijv. <code>site.nl/zoek?q=&lt;script&gt;...&lt;/script&gt;</code>) — het slachtoffer klikt op een link die een ander heeft gemaakt, en de pagina voert de meegestuurde code uit alsof het van de site zelf komt.<br>
+    <b>Fix:</b> zelfde als hierboven — escape of gebruik <code>textContent</code>.</p>
+  </details>
+</div>
+
+<script>
+function tryLogin(){
+  const u = document.getElementById('u').value;
+  const p = document.getElementById('p').value;
+  const box = document.getElementById('loginResult');
+  // Simuleert een kwetsbare query: SELECT * FROM users WHERE user='u' AND pass='p'
+  const simulatedQuery = `SELECT * FROM users WHERE user='${u}' AND pass='${p}'`;
+  const commentedOut = u.includes("--") || u.includes("#");
+  const bypass = u.replace(/'/g,"").toLowerCase().startsWith("admin") && commentedOut;
+  const correct = (u === "admin" && p === "zwaargeheim123");
+
+  if (bypass || correct){
+    box.innerHTML = `<span class="ok">✅ Ingelogd als admin!</span><br><small>query: ${simulatedQuery.replace(/</g,"&lt;")}</small>`;
+  } else {
+    box.innerHTML = `<span class="fail">❌ Login geweigerd.</span><br><small>query: ${simulatedQuery.replace(/</g,"&lt;")}</small>`;
+  }
+}
+
+function addComment(){
+  const n = document.getElementById('cn').value || "Anoniem";
+  const m = document.getElementById('cm').value;
+  const list = document.getElementById('comments');
+  const div = document.createElement('div');
+  div.className = 'comment';
+  // KWETSBAAR: innerHTML met ongefilterde invoer (expres, voor het leereffect)
+  div.innerHTML = `<b>${n}:</b> ${m}`;
+  list.appendChild(div);
+  document.getElementById('cm').value = '';
+}
+
+function doSearch(){
+  const q = document.getElementById('sq').value;
+  // KWETSBAAR: direct in de pagina zetten zonder escapen
+  document.getElementById('searchResult').innerHTML = `Je zocht naar: ${q}`;
+}
+</script>
+
+</body>
+</html>

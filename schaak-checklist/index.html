@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schaak checklist</title>
+<meta name="claude:search" content="Checklist voor naast een schaakpartij, in het Nederlands. Je tikt bij elke zet vier vragen aan op grote schaakbordvakken en drukt op Zet gedaan. Daaronder staan lijstjes voor de opening, het midden en het einde, en je kunt eigen regels toevoegen. Pruim en roze, met schaakstukken. Ook te vinden als schaakhulp, spiekbriefje of chess checklist.">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6dfe3,#1d0f1c);--ink:light-dark(#36112f,#f9e7ea);--dim:light-dark(#6f4866,#cdaac1);--pan:light-dark(#fffafa,#2f1b2c);--lijn:light-dark(#e3bcc6,#54344e);--nav:#4b1640;--li:#fbeaec;--da:#b4607f;--ok:light-dark(#19714a,#6fd3a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}h1{font-size:clamp(26px,5vw,36px);line-height:1.05}h2{font-size:24px;line-height:1.1}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}button{border:0;cursor:pointer;padding:8px 16px}
+:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--nav);color:#fff;padding:18px 16px 22px}header>div{max-width:760px;margin:auto}
+#kop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}#nr{font-size:18px;font-weight:600;white-space:nowrap}
+#zet{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden}
+#zet button{border-radius:0;min-height:clamp(128px,27vw,176px);padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font-weight:700;font-size:clamp(17px,3.3vw,22px);line-height:1.15;background:var(--li);color:#36112f;position:relative}
+#zet button:nth-child(2),#zet button:nth-child(3){background:#93405f;color:#fff}
+#zet svg{width:clamp(44px,10vw,64px);display:block}#zet button[aria-pressed=true]{background:#19714a;color:#fff}
+#zet i{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:19px}
+#zet button:focus-visible{outline-offset:-5px}
+#klaar{width:100%;margin-top:12px;min-height:56px;background:#ff8a5c;color:#2a0f12;font-weight:700;font-size:20px}#app{width:100%;margin-bottom:12px;background:#fff;color:#4b1640;font-weight:700}#appzeg:empty{display:none}#appzeg{margin-bottom:12px;font-size:16px;color:#fbdfe6}#zeg{min-height:26px;margin-top:10px;font-size:16px;color:#fbdfe6}
+</style>
+<header><div><div id="kop"><h1>Schaak checklist</h1><span id="nr">Zet 1</span></div>
+<button id="app" hidden></button><p id="appzeg" aria-live="polite"></p>
+<div id="zet" role="group" aria-label="Vragen bij elke zet"></div>
+<button id="klaar">Zet gedaan</button><p id="zeg" aria-live="polite">Tik de vier vakken aan voordat je een zet doet.</p></div></header>
+<style>
+main{max-width:792px;margin:auto;padding:26px 16px 40px;display:grid;gap:30px}
+main ul{list-style:none;margin-top:10px;border-top:1px solid var(--lijn)}main li{display:flex;align-items:center;border-bottom:1px solid var(--lijn)}
+main label{flex:1;display:flex;gap:14px;align-items:center;padding:12px 0;min-height:48px;cursor:pointer}main input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:#19714a}
+label:has(:checked) span{color:var(--dim);text-decoration:line-through}
+.weg{background:none;color:var(--dim);padding:8px 10px}#nieuwf{display:flex;gap:8px;margin-top:12px}#nieuwf input{flex:1;border:2px solid var(--lijn);background:var(--pan);padding:8px 12px}#nieuwf button,#opnieuw{background:var(--nav);color:#fff;font-weight:600}
+section:nth-of-type(3){background:var(--pan);border-radius:12px;padding:20px 18px 10px}#leeg{color:var(--dim);margin-top:8px}
+</style>
+<main><section><h2>In de opening</h2><ul id="o"></ul></section><section><h2>In het midden van de partij</h2><ul id="m"></ul></section><section><h2>Als je bijna wint</h2><ul id="e"></ul></section>
+<section><h2>Mijn eigen regels</h2><p id="leeg">Schrijf hier op wat je van je laatste partij hebt geleerd.</p><ul id="eigen"></ul><form id="nieuwf"><input id="regel" maxlength="120" aria-label="Eigen regel" placeholder="Bijvoorbeeld: eerst klikken, niet slepen"><button>Toevoegen</button></form></section>
+<button id="opnieuw">Nieuwe partij</button></main>
+<script>{
+const $=i=>document.getElementById(i),VORM={
+p:'<circle cx="20" cy="12.5" r="6"/><path d="M15.5 18h9l3.5 14H12z"/><rect x="9" y="31" width="22" height="5" rx="2.5"/>',
+n:'<path d="M12 31c0-7 5-9 6-14l-5 3.5-4-3.5 7-9 1.5-4 4 3.5C28 8 31 14 31 22l-1 9z"/><rect x="9" y="31" width="22" height="5" rx="2.5"/>',
+r:'<path d="M10 6h5v3.5h2.5V6h5v3.5H25V6h5v9l-3 2.5V31H13V17.5L10 15z"/><rect x="8" y="31" width="24" height="5" rx="2.5"/>',
+q:'<path d="M7 11l6 7 1.5-11L20 16l5.5-9L27 18l6-7-3.5 20h-19z"/><circle cx="7" cy="9.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="25.5" cy="5.5" r="2"/><circle cx="33" cy="9.5" r="2"/><rect x="8" y="31" width="24" height="5" rx="2.5"/>'};
+const ZET=[['n','Wat wil hij met zijn laatste zet?'],['q','Kan ik schaak geven of slaan?'],['r','Staat mijn stuk daar veilig?'],['p','Laat ik niets ongedekt achter?']];
+const LIJST={o:['Een pion in het midden: e4 of d4','Paarden en lopers naar buiten','Snel rokeren','Niet te vroeg met mijn dame spelen'],
+m:['Mijn koning heeft een vluchtvakje, bijvoorbeeld door h3','Ik weet wie mijn onderste rij bewaakt','Ik zocht naar een vork, een vastgezet stuk of een lokzet','Al mijn stukken doen mee','Sta ik voor? Dan ruil ik stukken'],
+e:['Geef ik geen schaak? Dan heeft hij nog een zet, anders is het pat','Mat: hij kan niet weg, niets ertussen en niet slaan','Ik kijk op welk vak ik mijn stuk loslaat']};
+let S={nr:1,zet:[0,0,0,0],aan:{},eigen:[]};
+try{const x=JSON.parse(localStorage.getItem('schaak-checklist'));if(x&&Array.isArray(x.zet)&&Array.isArray(x.eigen))S={...S,...x}}catch{}
+const bewaar=()=>{try{localStorage.setItem('schaak-checklist',JSON.stringify(S))}catch{}};
+$('zet').innerHTML=ZET.map(([s,t])=>`<button aria-pressed="false"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">${VORM[s]}</svg><span>${t}</span><i aria-hidden="true"></i></button>`).join('');
+const vak=[...$('zet').children];
+const tekenZet=()=>{$('nr').textContent='Zet '+S.nr;vak.forEach((b,i)=>{b.setAttribute('aria-pressed',!!S.zet[i]);b.lastChild.textContent=S.zet[i]?'✓':''})};
+const rij=(id,tekst,weg)=>{const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');c.type='checkbox';c.checked=!!S.aan[id];c.onchange=()=>{S.aan[id]=c.checked;bewaar()};s.textContent=tekst;l.append(c,s);li.append(l);if(weg){const b=document.createElement('button');b.className='weg';b.textContent='Weg';b.setAttribute('aria-label','Verwijder: '+tekst);b.onclick=weg;li.append(b)}return li};
+function tekenLijst(){for(const k in LIJST)$(k).replaceChildren(...LIJST[k].map((t,i)=>rij(k+i,t)));$('eigen').replaceChildren(...S.eigen.map(r=>rij('x'+r.id,r.t,()=>{S.eigen=S.eigen.filter(q=>q!==r);delete S.aan['x'+r.id];bewaar();tekenLijst()})));$('eigen').hidden=!S.eigen.length;$('leeg').hidden=!!S.eigen.length}
+const tik=i=>{S.zet[i]=S.zet[i]?0:1;bewaar();tekenZet();const n=S.zet.filter(Boolean).length;$('zeg').textContent=n===4?'Alles gecheckt. Doe je zet!':'Nog '+(4-n)+' te gaan.'};
+vak.forEach((b,i)=>b.onclick=()=>tik(i));
+$('klaar').onclick=()=>{const n=S.zet.filter(Boolean).length;S.nr++;S.zet=[0,0,0,0];bewaar();tekenZet();$('zeg').textContent=n===4?'Goed bezig! Wacht op zijn zet en begin opnieuw.':'Je sloeg '+(4-n)+(n===3?' vraag':' vragen')+' over. Pak ze bij de volgende zet mee.'};
+$('nieuwf').onsubmit=e=>{e.preventDefault();const t=$('regel').value.trim();if(!t){$('regel').focus();return}S.eigen.push({id:Date.now(),t});$('regel').value='';bewaar();tekenLijst()};
+let zeker=0;$('opnieuw').onclick=()=>{if(!zeker){zeker=1;$('opnieuw').textContent='Alle vinkjes wissen? Klik nog een keer';setTimeout(()=>{zeker=0;$('opnieuw').textContent='Nieuwe partij'},4000);return}zeker=0;S={nr:1,zet:[0,0,0,0],aan:{},eigen:S.eigen};bewaar();tekenZet();tekenLijst();$('opnieuw').textContent='Nieuwe partij';$('zeg').textContent='Nieuwe partij. Succes!';scrollTo(0,0)};
+addEventListener('keydown',e=>{if(e.target.id==='regel'||e.ctrlKey||e.altKey||e.metaKey)return;if(/^[1-4]$/.test(e.key))tik(e.key-1)});
+window.claude?.hot?.snapshot?.(()=>({regel:$('regel').value}));window.claude?.hot?.ready?.(d=>{if(d?.regel)$('regel').value=d.regel});
+tekenZet();tekenLijst();
+// Desktop-app: installeren, eigen icoon en desgewenst bovenop andere vensters blijven.
+(async()=>{let d;try{d=await window.claude?.use?.('desktop')}catch{}if(!d)return;const b=$('app'),zeg=t=>$('appzeg').textContent=t;
+if(!d.window){const bied=s=>{b.hidden=!(s==='available'||s==='installed'&&d.install.open);if(s==='available'){b.textContent='Installeer op mijn pc';b.onclick=()=>d.install.request().then(x=>{if(x==='installed'){zeg('Hij wordt geïnstalleerd. Je vindt hem straks in het startmenu.');b.hidden=true}else if(x==='failed')zeg('Installeren lukte niet. Probeer het nog een keer.')},()=>zeg('Installeren lukte niet. Probeer het nog een keer.'))}
+else if(s==='installed'){b.textContent='Open de app';b.onclick=()=>d.install.open().catch(()=>zeg('Openen lukte niet. Zoek hem in het startmenu.'))}};try{bied(await d.install.state())}catch{}return}
+const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#4b1640';x.fillRect(0,0,256,256);x.fillStyle='#b4607f';x.fillRect(128,0,128,128);x.fillRect(0,128,128,128);x.fillStyle='#fbeaec';x.beginPath();x.arc(128,82,38,0,7);x.fill();x.beginPath();x.moveTo(100,116);x.lineTo(156,116);x.lineTo(180,196);x.lineTo(76,196);x.fill();x.fillRect(60,194,136,32);d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{});
+let boven=false;try{boven=localStorage.getItem('schaak-boven')==='1'}catch{}
+const venster=()=>d.window.setOptions({width:430,height:860,...(boven?{alwaysOnTop:true}:{})}),naam=()=>{b.textContent=boven?'Niet meer bovenop houden':'Boven mijn schaakbord houden'};
+b.hidden=false;naam();b.onclick=async()=>{boven=!boven;try{localStorage.setItem('schaak-boven',boven?'1':'0')}catch{}try{const q=await venster();naam();zeg(q.applied==='now'?'':'Sluit de app en open hem opnieuw, dan werkt het.')}catch{boven=!boven;try{localStorage.setItem('schaak-boven',boven?'1':'0')}catch{}naam();zeg('Dat mag of kan nu niet op deze pc.')}};
+venster().catch(()=>{})})();
+}</script></body></html>

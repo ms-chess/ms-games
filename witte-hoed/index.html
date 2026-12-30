@@ -1,0 +1,747 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Witte Hoed Academie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Concept: een dossierkast. Bovenaan rang en XP, daaronder tabbladen, dan genummerde missiedossiers die openklappen tot een oefenlab. Eén look (donker blauwgrijs met amber), bewust zonder lichte variant. */
+:root{
+  --ink:#0b1220; --panel:#111b2f; --panel2:#17243d; --line:#27395c;
+  --text:#e8eefb; --muted:#93a1bd; --grid:rgba(88,214,234,.06);
+  --amber:#ffb84d; --amber-ink:#2a1a00; --cyan:#58d6ea; --good:#5fd38d; --bad:#ff7070;
+  --f-display:'Chakra Petch',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--ink);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--text);font:15px/1.6 var(--f-body);padding-inline:16px;padding-block:0 56px}
+.wrap{max-width:900px;margin-inline:auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+p{margin:0 0 .8em}
+code,pre,.mono{font-family:var(--f-mono)}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.9em;color:var(--cyan)}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-block:22px 10px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{flex:none;width:42px;height:42px;border-radius:8px;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;font:700 17px var(--f-display);letter-spacing:.04em}
+.brand h1{font-size:23px;line-height:1.1;letter-spacing:.02em}
+.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.rank{flex:1 1 230px;max-width:380px;min-width:0}
+.rank-row{display:flex;justify-content:space-between;gap:8px;font:600 13px var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.rank-row span:first-child{color:var(--amber)}
+.bar{height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),#ffd885);transition:width .5s ease}
+.rank-next{font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-block:10px 22px;overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:11px 16px;font:600 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab[aria-selected=true]{color:var(--amber);border-bottom-color:var(--amber)}
+
+.h2{font-size:20px;letter-spacing:.02em;margin-block:26px 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.card+.card{margin-top:12px}
+.stack{display:grid;gap:12px}
+
+.btn{appearance:none;border:1px solid var(--amber);background:var(--amber);color:var(--amber-ink);font:600 14px var(--f-display);letter-spacing:.05em;text-transform:uppercase;padding:10px 16px;border-radius:6px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.rule{border-left:3px solid var(--amber);padding:2px 0 2px 12px}
+.rule b{display:block;font:600 14px var(--f-display);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.rule span{color:var(--muted);font-size:14px}
+
+.missions{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.mission{appearance:none;width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;color:var(--text);font:inherit;cursor:pointer}
+.mission:hover:not(:disabled){border-color:var(--amber)}
+.mission:disabled{opacity:.5;cursor:not-allowed}
+.mnum{font:700 26px/1 var(--f-display);color:var(--amber);font-variant-numeric:tabular-nums}
+.mission:disabled .mnum{color:var(--muted)}
+.mtitle{font:600 17px var(--f-display);letter-spacing:.02em}
+.mmeta{color:var(--muted);font-size:13px}
+.st{font:600 11px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st.done{color:var(--good);border-color:var(--good)}
+.st.open{color:var(--amber);border-color:var(--amber)}
+
+.mhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-block:14px 6px}
+.mhead h2{font-size:26px}
+.tag{font:600 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.brief{color:var(--muted);max-width:68ch;margin-bottom:16px}
+
+.q{font-weight:500;margin-bottom:10px;max-width:68ch}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;text-align:left;background:var(--ink);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;padding:10px 12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--good);background:rgba(95,211,141,.10)}
+.opt.bad{border-color:var(--bad);background:rgba(255,112,112,.09);opacity:.75}
+.fb{margin:10px 0 0;font-size:14px;min-height:1.2em}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.prog{font:600 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+label.lab{display:block;font:600 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=search],textarea{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:6px;color:var(--text);font:16px var(--f-mono);padding:10px 12px}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid2>*{min-width:0}
+
+.hintbox{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.hintlist{margin:10px 0 0;padding-left:20px;color:var(--cyan);font-size:14px}
+.banner{margin-top:16px;border:1px solid var(--good);background:rgba(95,211,141,.10);border-radius:8px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;animation:pop .35s ease}
+.banner strong{color:var(--good);font:700 16px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+
+.mail{background:#f6f7fb;color:#1b2233;border-radius:8px;padding:16px;font:14px/1.7 var(--f-body)}
+.mail .k{display:inline-block;min-width:78px;color:#6a7488;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.mail hr{border:0;border-top:1px solid #d5d9e4;margin:12px 0}
+.mail .real{display:block;font:12px var(--f-mono);color:#6a7488;margin:2px 0 10px}
+.spot{appearance:none;background:none;border:0;border-bottom:1px dashed #7a869f;color:inherit;font:inherit;padding:0 2px;cursor:pointer;text-align:left}
+.spot:hover{background:#e6e9f3}
+.spot[aria-pressed=true]{background:#ffd9a0;border-bottom-color:#b25e00}
+
+.site{background:#f6f7fb;color:#1b2233;border-radius:8px;padding:16px}
+.site h3{font:700 20px var(--f-display);margin-bottom:10px;color:#17306b}
+.site input{background:#fff;color:#1b2233;border-color:#c5cbda;margin-bottom:8px;font-family:var(--f-body)}
+.site .btn{width:100%}
+.src{background:#0a101d;border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:13px/1.65 var(--f-mono);padding:12px 0;margin-top:12px}
+.src div{display:grid;grid-template-columns:40px max-content;white-space:pre;min-width:max-content}
+.src b{font-weight:400;color:#5b6b8c;text-align:right;padding-right:12px;user-select:none}
+.src .c{color:#7fa4c4}
+
+.res{margin-top:12px;border-radius:6px;padding:10px 12px;border:1px solid var(--line);font-size:14px}
+.res.good{border-color:var(--good);color:var(--good);background:rgba(95,211,141,.08)}
+.res.bad{border-color:var(--bad);color:var(--bad);background:rgba(255,112,112,.07)}
+.res.info{border-color:var(--amber);color:var(--amber)}
+
+.meter{height:12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-block:10px 6px}
+.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .25s,background .25s}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-variant-numeric:tabular-nums}
+.stats b{font-family:var(--f-display);letter-spacing:.03em}
+.notes{margin:8px 0 0;padding-left:18px;color:var(--bad);font-size:14px}
+
+pre.q{background:#0a101d;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font:13px/1.6 var(--f-mono);white-space:pre;margin:0 0 10px;max-width:none}
+pre.q mark{background:rgba(255,184,77,.22);color:var(--amber);border-radius:3px;padding:0 2px}
+pre.code{background:#0a101d;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;font:13px/1.55 var(--f-mono);margin:8px 0 0}
+
+.editor{display:block;min-height:150px;resize:vertical;tab-size:2;font-size:14px;line-height:1.55;white-space:pre;overflow:auto}
+.tests{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;font:13px/1.5 var(--f-mono)}
+.tests li.ok{color:var(--good)}.tests li.no{color:var(--bad)}.tests li.err{color:var(--bad)}
+.preview{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:auto;background:#fff;min-height:120px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{appearance:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--text);font:600 13px var(--f-display);letter-spacing:.04em;padding:8px 12px;cursor:pointer}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.chip .ok{color:var(--good);margin-left:6px}
+.xp-pill{font:600 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.fake{margin-top:10px;border:2px solid var(--amber);background:rgba(255,184,77,.12);border-radius:6px;padding:10px 12px;color:var(--amber);font-size:14px}
+.box{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px;word-break:break-word}
+
+dl{margin:0;display:grid;gap:10px}
+dl>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+dt{font:600 16px var(--f-display);letter-spacing:.03em;color:var(--amber)}
+dd{margin:2px 0 0;color:var(--text);max-width:70ch}
+
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.foot p{margin:0;max-width:60ch}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--amber);color:var(--amber-ink);font:700 14px var(--f-display);letter-spacing:.04em;padding:10px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.mission{grid-template-columns:auto minmax(0,1fr)}.mission .st{grid-column:2;justify-self:start}.mhead h2{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">WH</div>
+      <div><h1>Witte Hoed Academie</h1><small>Leer ethisch hacken en programmeren</small></div>
+    </div>
+    <div class="rank" aria-live="polite">
+      <div class="rank-row"><span id="rankName">Stagiair</span><span id="xpText">0 XP</span></div>
+      <div class="bar"><i id="xpBar"></i></div>
+      <div class="rank-next" id="rankNext"></div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Onderdelen">
+    <button class="tab" role="tab" data-tab="missies" aria-selected="true">Missies</button>
+    <button class="tab" role="tab" data-tab="lab" aria-selected="false">Code-lab</button>
+    <button class="tab" role="tab" data-tab="woorden" aria-selected="false">Woordenboek</button>
+  </nav>
+  <main id="main"></main>
+  <footer class="foot">
+    <p>Alles in deze academie is een gesimuleerde oefenomgeving. Test nooit systemen die niet van jou zijn of waarvoor je geen toestemming hebt.</p>
+    <button class="btn ghost" id="reset" type="button">Voortgang wissen</button>
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+function el(tag,attrs){
+  var e=document.createElement(tag);
+  attrs=attrs||{};
+  Object.keys(attrs).forEach(function(k){
+    var v=attrs[k];
+    if(v===null||v===undefined)return;
+    if(k==='class')e.className=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  });
+  for(var i=2;i<arguments.length;i++){
+    var kids=[].concat(arguments[i]);
+    kids.forEach(function(c){ if(c===null||c===undefined||c===false)return; e.append(c&&c.nodeType?c:document.createTextNode(String(c))); });
+  }
+  return e;
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function T(s){return s.replace(/\{/g,'<').replace(/\}/g,'>');}
+function cm(t){return '<'+'!-- '+t+' --'+'>';}
+function caesar(t,s){return t.replace(/[A-Za-z]/g,function(c){var b=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+s)%26+26)%26+b);});}
+
+/* ---------- Voortgang ---------- */
+var KEY='witte-hoed-academie-v1';
+var S={xp:0,done:{},lab:{},hints:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);S.xp=p.xp||0;S.done=p.done||{};S.lab=p.lab||{};S.hints=p.hints||{};}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var RANKS=[[0,'Stagiair'],[60,'Junior tester'],[180,'Pentester'],[320,'Beveiligingsspecialist'],[480,'Witte hoed']];
+function rankIdx(){var i=0;RANKS.forEach(function(r,k){if(S.xp>=r[0])i=k;});return i;}
+function updateHeader(){
+  var i=rankIdx();var next=RANKS[i+1];
+  $('#rankName').textContent=RANKS[i][1];
+  $('#xpText').textContent=S.xp+' XP';
+  var pct=next?((S.xp-RANKS[i][0])/(next[0]-RANKS[i][0]))*100:100;
+  $('#xpBar').style.width=Math.max(2,pct)+'%';
+  $('#rankNext').textContent=next?('Nog '+(next[0]-S.xp)+' XP tot '+next[1]):'Hoogste rang bereikt';
+}
+var toastT;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
+
+/* ---------- Code uitvoeren (veilig in een worker) ---------- */
+function execTests(d){
+  try{
+    var f=new Function(d.code+'\n;return (typeof '+d.fn+'==="function")?'+d.fn+':undefined;')();
+    if(!f)return {error:'Ik vind geen functie met de naam '+d.fn+'.'};
+    var res=d.tests.map(function(t){
+      try{var out=f.apply(null,t.args);return {ok:JSON.stringify(out)===JSON.stringify(t.expect),shown:String(JSON.stringify(out))};}
+      catch(err){return {ok:false,err:String(err)};}
+    });
+    return {res:res};
+  }catch(err){return {error:String(err)};}
+}
+function runTests(code,fn,tests){
+  return new Promise(function(resolve){
+    var d={code:code,fn:fn,tests:tests};
+    var w=null,url=null,timer=null;
+    function done(r){clearTimeout(timer);if(w)w.terminate();if(url)URL.revokeObjectURL(url);resolve(r);}
+    try{
+      var src=execTests.toString()+';self.onmessage=function(e){postMessage(execTests(e.data));};';
+      url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+      w=new Worker(url);
+      w.onmessage=function(e){done(e.data);};
+      w.onerror=function(e){done({error:'Er ging iets mis bij het uitvoeren: '+(e.message||'onbekende fout')});};
+      timer=setTimeout(function(){done({error:'Je code doet er te lang over. Staat er een oneindige lus in?'});},2500);
+      w.postMessage(d);
+    }catch(err){
+      if(w)w.terminate();
+      resolve(execTests(d));
+    }
+  });
+}
+function codeRunner(o){
+  var wrap=el('div');
+  var ta=el('textarea',{class:'editor',spellcheck:'false',autocapitalize:'off',autocomplete:'off','aria-label':'Code-editor',rows:String(Math.max(8,o.starter.split('\n').length+2))});
+  ta.value=o.starter;
+  ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');}});
+  var out=el('ul',{class:'tests'});
+  var msg=el('p',{class:'fb',role:'status'});
+  var btn=el('button',{class:'btn',type:'button',onclick:function(){
+    btn.disabled=true;out.innerHTML='';msg.className='fb';msg.textContent='Bezig met testen…';
+    runTests(ta.value,o.fn,o.tests).then(function(r){
+      btn.disabled=false;
+      if(r.error){msg.className='fb bad';msg.textContent=r.error;return;}
+      var all=true;
+      r.res.forEach(function(t,k){
+        var tt=o.tests[k];if(!t.ok)all=false;
+        var call=o.fn+'('+tt.args.map(function(a){return JSON.stringify(a);}).join(', ')+')';
+        out.append(el('li',{class:t.ok?'ok':'no'},(t.ok?'✓ ':'✗ ')+call+(t.ok?'':' → verwacht '+JSON.stringify(tt.expect)+', kreeg '+(t.err||t.shown))));
+      });
+      if(all){msg.className='fb good';msg.textContent='Alle tests slagen.';o.onPass();}
+      else{msg.className='fb bad';msg.textContent='Nog niet alle tests slagen. Lees de regels hieronder.';}
+    });
+  }},'Controleer code');
+  wrap.append(ta,el('div',{class:'row',style:'margin-top:10px'},btn),msg,out);
+  return wrap;
+}
+
+/* ---------- Missies ---------- */
+function m1(root,win){
+  var SC=[
+    {q:'Je merkt dat je kunt inloggen op het cijferportaal van je school zonder wachtwoord. Wat doe je?',o:[
+      ['Alle cijfers downloaden om te bewijzen dat het lek echt is.',0,'Je neemt dan data mee waar je niet bij mag. Dat is de grens die je niet over gaat.'],
+      ['Niets verder aanraken en het meteen melden bij de ICT-beheerder of een docent.',1,'Zo help je de school en blijf je binnen de regels.'],
+      ['Het op social media zetten, zodat iedereen het weet.',0,'Dan kunnen anderen het misbruiken voordat het is gerepareerd.']]},
+    {q:'Een vriend zegt: "Hack even de wifi van de buren, ze merken er niks van." Mag dat?',o:[
+      ['Ja, als ik alleen kijk en niks kapotmaak.',0,'Ook alleen kijken zonder toestemming is in Nederland strafbaar (computervredebreuk).'],
+      ['Nee. Zonder toestemming van de eigenaar mag het niet, ook als niemand het merkt.',1,'Toestemming is wat een witte hoed van een inbreker onderscheidt.'],
+      ['Ja, als ik het wachtwoord daarna weer terugzet.',0,'Je grijpt dan nog steeds in op andermans systeem.']]},
+    {q:'Je bouwt thuis een eigen oefenwebsite en probeert daar hacktrucs op uit. Mag dat?',o:[
+      ['Ja. Je eigen systemen en speciale oefenomgevingen zijn precies bedoeld om te leren.',1,'Een eigen testomgeving is de beste manier om veilig te oefenen.'],
+      ['Nee, hacken mag nooit, ook niet op je eigen spullen.',0,'Op je eigen systemen en oefenplatformen mag je juist oefenen.']]},
+    {q:'Je vindt in openbare code van een bedrijf per ongeluk een wachtwoord. Wat doe je?',o:[
+      ['Het wachtwoord uitproberen om te kijken of het werkt.',0,'Inloggen is toegang zonder toestemming. Laat het staan.'],
+      ['Het bedrijf waarschuwen via hun beveiligingscontact en het wachtwoord niet gebruiken.',1,'Dit heet verantwoord melden (coordinated vulnerability disclosure).'],
+      ['Het wachtwoord met vrienden delen.',0,'Dan vergroot je de schade.']]},
+    {q:'Je mag een pentest doen op één website van een bedrijf. Onderweg lijkt een andere server van hen ook lek. Wat nu?',o:[
+      ['Direct ook die server testen, want lek is lek.',0,'Wat buiten de afgesproken scope valt, test je niet zonder nieuwe toestemming.'],
+      ['Het negeren en nooit melden.',0,'Melden helpt hen juist. Vraag eerst hoe ze dat willen.'],
+      ['Stoppen en aan de opdrachtgever vragen of je dit mag testen of melden.',1,'De scope bepaalt wat mag. Daarbuiten vraag je eerst toestemming.']]}
+  ];
+  var solved=0;
+  var prog=el('p',{class:'prog'},'0 van '+SC.length+' goed');
+  root.append(prog);
+  SC.forEach(function(s,i){
+    var card=el('div',{class:'card'});
+    var fb=el('p',{class:'fb',role:'status'});
+    var opts=el('div',{class:'opts'});
+    var done=false;
+    shuffle(s.o).forEach(function(o){
+      var b=el('button',{class:'opt',type:'button'},o[0]);
+      b.addEventListener('click',function(){
+        if(done)return;
+        if(o[1]){
+          done=true;b.classList.add('good');fb.className='fb good';fb.textContent='Juist. '+o[2];
+          Array.prototype.forEach.call(opts.children,function(x){x.disabled=true;});
+          solved++;prog.textContent=solved+' van '+SC.length+' goed';
+          if(solved===SC.length)win();
+        }else{
+          b.classList.add('bad');b.disabled=true;fb.className='fb bad';fb.textContent='Nee. '+o[2];
+        }
+      });
+      opts.append(b);
+    });
+    card.append(el('p',{class:'q'},(i+1)+'. '+s.q),opts,fb);
+    root.append(card);
+  });
+}
+
+function m2(root,win){
+  var mail=el('div',{class:'mail'});
+  mail.innerHTML=
+   '<div><span class="k">Van</span><button type="button" class="spot" data-f="1" aria-pressed="false">MijnBank Beveiliging &lt;service@mijnbank-nl-veilig.example&gt;</button></div>'+
+   '<div><span class="k">Datum</span><button type="button" class="spot" data-f="0" aria-pressed="false">do 8 oktober 2026, 07:12</button></div>'+
+   '<div><span class="k">Onderwerp</span><button type="button" class="spot" data-f="1" aria-pressed="false">URGENT: je rekening wordt binnen 24 uur geblokkeerd!</button></div><hr>'+
+   '<p><button type="button" class="spot" data-f="1" aria-pressed="false">Beste klant,</button></p>'+
+   '<p>Wij hebben vreemde activiteit gezien op je rekening. Controleer je gegevens via deze link:</p>'+
+   '<p><button type="button" class="spot" data-f="1" aria-pressed="false">https://www.mijnbank.nl/inloggen</button>'+
+   '<span class="real">Dit ziet je browser als je met de muis op de link staat: http://mijnbank-nl-veilig.example/inloggen</span></p>'+
+   '<p><button type="button" class="spot" data-f="1" aria-pressed="false">Antwoord op deze mail met je pincode en de 6-cijferige code uit je app.</button></p>'+
+   '<p><button type="button" class="spot" data-f="0" aria-pressed="false">Onze klantenservice is bereikbaar van maandag tot en met vrijdag.</button></p>';
+  var why=['Het afzenderdomein lijkt op dat van de bank maar is het niet.','Tijdsdruk is een klassieke truc: je moet handelen voordat je nadenkt.','Een echte bank spreekt je met je naam aan.','De zichtbare linktekst en de echte bestemming zijn verschillend.','Een bank vraagt nooit om je pincode of codes per mail.'];
+  var fb=el('p',{class:'fb',role:'status'});
+  var btn=el('button',{class:'btn',type:'button',onclick:function(){
+    var spots=mail.querySelectorAll('.spot');var found=0,wrong=0,total=0;
+    spots.forEach(function(s){var f=s.dataset.f==='1',sel=s.getAttribute('aria-pressed')==='true';if(f)total++;if(f&&sel)found++;if(!f&&sel)wrong++;});
+    if(found===total&&wrong===0){
+      fb.className='fb good';fb.textContent='Alle waarschuwingstekens gevonden.';
+      var ul=el('ul',{class:'hintlist'});why.forEach(function(w){ul.append(el('li',{},w));});
+      fb.append(ul);win();
+    }else{
+      fb.className='fb bad';
+      fb.textContent='Je hebt '+found+' van '+total+' waarschuwingstekens gevonden'+(wrong?' en '+wrong+' onschuldig onderdeel gemarkeerd':'')+'. Kijk nog eens goed.';
+    }
+  }},'Controleer mijn markeringen');
+  mail.addEventListener('click',function(e){var s=e.target.closest('.spot');if(!s)return;s.setAttribute('aria-pressed',s.getAttribute('aria-pressed')==='true'?'false':'true');});
+  root.append(el('p',{class:'q'},'Tik op alles wat verdacht is. Er zijn 5 waarschuwingstekens, en een paar onderdelen zijn gewoon normaal.'),mail,el('div',{class:'row',style:'margin-top:12px'},btn),fb);
+}
+
+function m3(root,win){
+  var lines=[
+   '{!DOCTYPE html}','{html lang="nl"}','{head}','  {meta charset="utf-8"}','  {title}SchoolPortaal - Inloggen{/title}','  {link rel="stylesheet" href="stijl.css"}','{/head}','{body}',
+   '  {h1}SchoolPortaal{/h1}','  {!-- Het menu wordt later aangepast door Sanne --}','  {form action="/inloggen" method="post"}','    {input name="gebruiker" placeholder="Gebruikersnaam"}','    {input name="ww" type="password" placeholder="Wachtwoord"}','    {button}Inloggen{/button}','  {/form}',
+   '  {!-- TODO voor livegang weghalen: testaccount = docent / Zomer2026! --}','  {script src="app.js"}{/script}','{/body}','{/html}'
+  ].map(T);
+  var site=el('div',{class:'site'});
+  var u=el('input',{type:'text',id:'m3u',placeholder:'Gebruikersnaam','aria-label':'Gebruikersnaam',autocomplete:'off'});
+  var w=el('input',{type:'text',id:'m3w',placeholder:'Wachtwoord','aria-label':'Wachtwoord',autocomplete:'off'});
+  var res=el('div');
+  var go=el('button',{class:'btn',type:'button',onclick:function(){
+    res.innerHTML='';
+    if(u.value.trim()==='docent'&&w.value==='Zomer2026!'){
+      res.append(el('div',{class:'res good'},'Ingelogd als docent. Je ziet cijfers en leerlinggegevens.'));
+      step2.hidden=false;
+    }else res.append(el('div',{class:'res bad'},'Onjuiste gegevens.'));
+  }},'Inloggen');
+  site.append(el('h3',{},'SchoolPortaal'),u,w,go,res);
+  var src=el('div',{class:'src',hidden:''});
+  lines.forEach(function(l,i){var d=el('div');d.append(el('b',{},String(i+1)));d.append(el('span',{class:/^\s*<!--/.test(l)?'c':''},l));src.append(d);});
+  var tog=el('button',{class:'btn ghost',type:'button',onclick:function(){src.hidden=!src.hidden;tog.textContent=src.hidden?'Toon paginabron':'Verberg paginabron';}},'Toon paginabron');
+  var step2=el('div',{class:'card',hidden:'',style:'margin-top:14px'});
+  var fb=el('p',{class:'fb',role:'status'});var opts=el('div',{class:'opts'});var ok=false;
+  [['Het commentaar laten staan, niemand leest de broncode toch.',0,'Iedereen kan de broncode bekijken. Wat daarin staat, is openbaar.'],
+   ['Geheimen en testaccounts nooit in de code zetten, en vóór livegang controleren of er niets is blijven staan.',1,'Dit hoort bij een vaste controle voor elke release.'],
+   ['Het wachtwoord in een andere comment verstoppen.',0,'Verstoppen is geen beveiligen. Het blijft leesbaar.']].forEach(function(o){
+    var b=el('button',{class:'opt',type:'button'},o[0]);
+    b.addEventListener('click',function(){if(ok)return;if(o[1]){ok=true;b.classList.add('good');fb.className='fb good';fb.textContent='Juist. '+o[2];win();}else{b.classList.add('bad');b.disabled=true;fb.className='fb bad';fb.textContent=o[2];}});
+    opts.append(b);
+  });
+  step2.append(el('p',{class:'q'},'Je bent binnen. Wat had de maker van de site moeten doen?'),opts,fb);
+  root.append(el('p',{class:'q'},'Dit is een oefenwebsite. Elke browser kan de broncode van een pagina tonen (op een computer meestal met Ctrl+U). Zoek uit hoe je binnenkomt.'),site,el('div',{class:'row',style:'margin-top:12px'},tog),src,step2);
+}
+
+var COMMON=['wachtwoord','password','welkom','qwerty','azerty','admin','letmein','voetbal','amsterdam','zomer','winter','lente','herfst','iloveyou','test','geheim','monkey','dragon','gamer','hallo','abc'];
+function norm(s){return s.toLowerCase().replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[$5]/g,'s').replace(/7/g,'t');}
+function analyse(pw){
+  var notes=[];if(!pw)return {bits:0,notes:notes};
+  var bits;
+  if(/^[a-z]+(-[a-z]+){2,}$/.test(pw)){bits=pw.split('-').length*12.9;notes.push('Gezien als een zin van losse woorden: elk woord telt voor ongeveer 13 bits, mits je ze willekeurig kiest.');notes=[];}
+  else{
+    var pool=0;if(/[a-z]/.test(pw))pool+=26;if(/[A-Z]/.test(pw))pool+=26;if(/\d/.test(pw))pool+=10;if(/[^A-Za-z0-9]/.test(pw))pool+=32;
+    bits=pw.length*Math.log2(pool||1);
+  }
+  var n=norm(pw);var hit=COMMON.filter(function(x){return n.indexOf(x)>-1;})[0];
+  if(hit){bits=Math.min(bits,24);notes.push('Bevat een veelgebruikt woord ("'+hit+'"). Slimme tekens als @ en 0 kennen aanvallers ook.');}
+  if(/(.)\1{2,}/.test(pw)){bits=Math.min(bits,30);notes.push('Bevat herhaalde tekens.');}
+  if(/0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef/i.test(pw)){bits=Math.min(bits,28);notes.push('Bevat een voorspelbare reeks.');}
+  if(pw.length<8)notes.push('Korter dan 8 tekens.');
+  return {bits:bits,notes:notes};
+}
+function human(sec){
+  if(sec<1)return 'minder dan 1 seconde';
+  var u=[[60,'seconden'],[3600,'minuten'],[86400,'uur'],[31557600,'dagen'],[31557600*1000,'jaar'],[31557600*1e6,'duizend jaar'],[Infinity,'miljoen jaar']];
+  var div=[1,60,3600,86400,31557600,31557600*1000,31557600*1e6];
+  for(var i=0;i<u.length;i++){if(sec<u[i][0]){var v=sec/div[i];return (v>=100?Math.round(v).toLocaleString('nl-NL'):v.toFixed(v>=10?0:1))+' '+u[i][1];}}
+}
+function m4(root,win){
+  var p1=false,p2=false;function chk(){if(p1&&p2)win();}
+  var inp=el('input',{type:'text',id:'m4pw',spellcheck:'false',autocomplete:'off',placeholder:'Typ een testwachtwoord','aria-label':'Testwachtwoord'});
+  var meter=el('div',{class:'meter'},el('i'));
+  var stats=el('div',{class:'stats'});
+  var notes=el('ul',{class:'notes'});
+  var use=el('button',{class:'btn',type:'button',disabled:'',onclick:function(){p1=true;use.disabled=true;fb1.className='fb good';fb1.textContent='Sterk genoeg. Nooit je echte wachtwoord in een oefentool typen.';chk();}},'Dit is sterk genoeg');
+  var fb1=el('p',{class:'fb',role:'status'});
+  function upd(){
+    var a=analyse(inp.value);var bits=a.bits;
+    var secs=Math.pow(2,bits)/1e10/2;
+    var lab=bits<28?'Zeer zwak':bits<40?'Zwak':bits<60?'Matig':bits<80?'Sterk':'Zeer sterk';
+    var i=meter.firstChild;i.style.width=Math.min(100,bits)+'%';
+    i.style.background=bits<40?'var(--bad)':bits<60?'var(--amber)':'var(--good)';
+    stats.innerHTML='';
+    stats.append(el('span',{},'Niveau: ',el('b',{},inp.value?lab:'-')),el('span',{},'Geschat: ',el('b',{},Math.round(bits)+' bits')),el('span',{},'Kraaktijd: ',el('b',{},inp.value?human(secs):'-')));
+    notes.innerHTML='';a.notes.forEach(function(n){notes.append(el('li',{},n));});
+    use.disabled=!(bits>=60)||p1;
+  }
+  inp.addEventListener('input',upd);
+  var c1=el('div',{class:'card'},
+    el('p',{class:'q'},'Deel 1. Bedenk een wachtwoord dat de meter op minstens 60 bits krijgt. De kraaktijd gaat uit van een aanvaller die een gestolen wachtwoordhash probeert te kraken met 10 miljard pogingen per seconde. Het is een ruwe schatting.'),
+    el('label',{class:'lab',for:'m4pw'},'Testwachtwoord'),inp,meter,stats,notes,el('div',{class:'row',style:'margin-top:12px'},use),fb1);
+  var fb2=el('p',{class:'fb',role:'status'});var opts=el('div',{class:'opts'});var d2=false;
+  [['P@ssw0rd2026!',0],['blauwe-fiets-regent-koffie-lamp',1],['Qwerty!123',0]].forEach(function(o){
+    var b=el('button',{class:'opt mono',type:'button'},o[0]);
+    b.addEventListener('click',function(){
+      if(d2)return;var a=analyse(o[0]);
+      if(o[1]){d2=true;b.classList.add('good');fb2.className='fb good';fb2.textContent='Juist. Vijf willekeurige woorden geven ongeveer '+Math.round(a.bits)+' bits en blijven makkelijk te onthouden.';p2=true;chk();}
+      else{b.classList.add('bad');b.disabled=true;fb2.className='fb bad';fb2.textContent='Dit valt snel: ongeveer '+Math.round(a.bits)+' bits. Zulke patronen staan in de lijsten van aanvallers.';}
+    });opts.append(b);
+  });
+  var c2=el('div',{class:'card'},el('p',{class:'q'},'Deel 2. Welk wachtwoord houdt een aanval het langst tegen?'),opts,fb2);
+  root.append(c1,c2);upd();
+}
+
+function m5(root,win){
+  var s1=false,s2=false;function chk(){if(s1&&s2)win();}
+  var plain1='HET WACHTWOORD IS KOLIBRIE';var cipher1=caesar(plain1,11);
+  var slider=el('input',{type:'range',min:'0',max:'25',value:'0',id:'m5s','aria-label':'Aantal plekken terugschuiven'});
+  var shown=el('div',{class:'box mono',style:'margin-block:10px'},cipher1);
+  var lbl=el('span',{class:'muted'},'Terugschuiven: 0');
+  slider.addEventListener('input',function(){shown.textContent=caesar(cipher1,-Number(slider.value));lbl.textContent='Terugschuiven: '+slider.value;});
+  var ans1=el('input',{type:'text',id:'m5a1',placeholder:'Het geheime woord','aria-label':'Antwoord stap 1',autocomplete:'off'});
+  var fb1=el('p',{class:'fb',role:'status'});
+  var b1=el('button',{class:'btn',type:'button',onclick:function(){
+    if(ans1.value.trim().toUpperCase()==='KOLIBRIE'){s1=true;fb1.className='fb good';fb1.textContent='Gekraakt. Er zijn maar 25 mogelijke verschuivingen. Een computer probeert ze allemaal in een fractie van een seconde (brute force). Daarom is dit cijfer niet veilig.';step2.hidden=false;chk();}
+    else{fb1.className='fb bad';fb1.textContent='Nog niet. Schuif tot de zin leesbaar is.';}
+  }},'Controleer');
+  var c1=el('div',{class:'card'},el('p',{class:'q'},'Deel 1. Dit bericht is versleuteld met een Caesar-cijfer: elke letter is een vast aantal plekken in het alfabet opgeschoven. Schuif terug tot je het kunt lezen.'),shown,lbl,slider,el('label',{class:'lab',for:'m5a1',style:'margin-top:12px'},'Wat is het geheime woord?'),ans1,el('div',{class:'row',style:'margin-top:10px'},b1),fb1);
+  var cipher2=btoa('Het geheim is: VOSSENHOL');
+  var dIn=el('input',{type:'text',id:'m5d',placeholder:'Plak hier de code','aria-label':'Base64-code',autocomplete:'off'});
+  var dOut=el('div',{class:'box mono',style:'margin-block:10px'},'');
+  var dec=el('button',{class:'btn ghost',type:'button',onclick:function(){try{dOut.textContent=atob(dIn.value.trim());}catch(e){dOut.textContent='Dit is geen geldige Base64-code.';}}},'Decodeer');
+  var fill=el('button',{class:'btn ghost',type:'button',onclick:function(){dIn.value=cipher2;}},'Zet de code in het vak');
+  var ans2=el('input',{type:'text',id:'m5a2',placeholder:'Het geheime woord','aria-label':'Antwoord stap 2',autocomplete:'off'});
+  var fb2=el('p',{class:'fb',role:'status'});
+  var b2=el('button',{class:'btn',type:'button',onclick:function(){
+    if(ans2.value.trim().toUpperCase()==='VOSSENHOL'){s2=true;fb2.className='fb good';fb2.textContent='Juist. Base64 is geen versleuteling maar een andere manier om gegevens als tekst op te schrijven. Iedereen kan het terugdraaien zonder sleutel.';chk();}
+    else{fb2.className='fb bad';fb2.textContent='Nog niet. Decodeer de code en lees het bericht.';}
+  }},'Controleer');
+  var step2=el('div',{class:'card',hidden:''},el('p',{class:'q'},'Deel 2. Een tweede bericht, nu als Base64. Je vindt het op internet in tientallen tools, maar hier staat een eigen decoder.'),el('p',{class:'mono',style:'word-break:break-all;color:var(--cyan)'},cipher2),dIn,el('div',{class:'row',style:'margin-top:10px'},fill,dec),dOut,el('label',{class:'lab',for:'m5a2'},'Wat is het geheime woord?'),ans2,el('div',{class:'row',style:'margin-top:10px'},b2),fb2);
+  root.append(c1,step2);
+}
+
+function sim(n,w){
+  var taut=/'\s*or\s+['"]?(\w+)['"]?\s*=\s*['"]?\1/i;
+  if(n==='admin'&&w==='Gx7!kQ2#pLm9')return {ok:true,as:'admin',inj:false};
+  if(taut.test(n)||taut.test(w))return {ok:true,as:'admin (eerste rij van de tabel)',inj:true};
+  var m=n.match(/^([^']*)'\s*(--|#|\/\*)/);
+  if(m&&['admin','sanne','tom'].indexOf(m[1])>-1)return {ok:true,as:m[1],inj:true};
+  if(/'/.test(n+w))return {err:true};
+  return {ok:false};
+}
+function m6(root,win){
+  var s1=false,s2=false;function chk(){if(s1&&s2)win();}
+  var un=el('input',{type:'text',id:'m6u',placeholder:'Gebruikersnaam','aria-label':'Gebruikersnaam',autocomplete:'off',spellcheck:'false'});
+  var pw=el('input',{type:'text',id:'m6w',placeholder:'Wachtwoord','aria-label':'Wachtwoord',autocomplete:'off',spellcheck:'false'});
+  var q=el('pre',{class:'q'});
+  function drawQ(){q.innerHTML='';q.append("SELECT * FROM gebruikers\nWHERE naam = '",el('mark',{},un.value),"'\nAND wachtwoord = '",el('mark',{},pw.value),"';");}
+  un.addEventListener('input',drawQ);pw.addEventListener('input',drawQ);drawQ();
+  var res=el('div');
+  var go=el('button',{class:'btn',type:'button',onclick:function(){
+    res.innerHTML='';var r=sim(un.value,pw.value);
+    if(r.err)res.append(el('div',{class:'res info'},'Databasefout: syntaxfout in de query bij het teken \'. De invoer verandert dus de opdracht zelf. Zo ontdekt een tester dat een veld kwetsbaar is.'));
+    else if(r.ok){
+      res.append(el('div',{class:'res good'},'Toegang. Ingelogd als '+r.as+'.'+(r.inj?' Je hebt het wachtwoord niet nodig gehad.':'')));
+      if(r.inj){s1=true;step2.hidden=false;chk();}
+    }else res.append(el('div',{class:'res bad'},'Onjuiste inloggegevens.'));
+  }},'Inloggen');
+  var c1=el('div',{class:'card'},
+    el('p',{class:'q'},'Dit is een vereenvoudigde simulatie van een kwetsbaar inlogscherm. De site plakt wat je typt rechtstreeks in een databasequery (zie hieronder, jouw invoer is gemarkeerd). Je kent geen wachtwoord. Kun je toch binnenkomen?'),
+    el('div',{class:'grid2'},el('div',{},el('label',{class:'lab',for:'m6u'},'Gebruikersnaam'),un),el('div',{},el('label',{class:'lab',for:'m6w'},'Wachtwoord'),pw)),
+    el('div',{style:'margin-top:12px'},q),el('div',{class:'row'},go),res);
+  var fb=el('p',{class:'fb',role:'status'});var opts=el('div',{class:'opts'});var d=false;
+  [['Query samenplakken met de invoer erin\nlet q = "SELECT * FROM gebruikers WHERE naam = \'" + naam + "\'";',0,'Dit is precies de fout die je net hebt misbruikt.'],
+   ['Alleen enkele aanhalingstekens weghalen\nnaam = naam.replace("\'", "");',0,'Dit is een pleister. Er zijn meer trucs dan alleen dat teken, dus dit blijft lekken.'],
+   ['Een geparametriseerde query gebruiken\ndb.query("SELECT * FROM gebruikers WHERE naam = ? AND wachtwoord_hash = ?", [naam, hash]);',1,'De database ziet de invoer altijd als gegevens en nooit als opdracht. Bewaar wachtwoorden bovendien als hash.']].forEach(function(o){
+    var parts=o[0].split('\n');var b=el('button',{class:'opt',type:'button'},el('strong',{},parts[0]),el('pre',{class:'code'},parts.slice(1).join('\n')));
+    b.addEventListener('click',function(){if(d)return;if(o[1]){d=true;b.classList.add('good');fb.className='fb good';fb.textContent='Juist. '+o[2];s2=true;chk();}else{b.classList.add('bad');b.disabled=true;fb.className='fb bad';fb.textContent=o[2];}});
+    opts.append(b);
+  });
+  var step2=el('div',{class:'card',hidden:''},el('p',{class:'q'},'Je zit erin. Nu de kant van de verdediger: welke code repareert dit echt?'),opts,fb);
+  root.append(c1,step2);
+}
+
+function m7(root,win){
+  var s2=false;
+  var inp=el('input',{type:'text',id:'m7i',placeholder:'Typ een reactie voor het gastenboek','aria-label':'Gastenboekreactie',autocomplete:'off',spellcheck:'false'});
+  var A=el('div',{class:'box'}),B=el('div',{class:'box'}),Bc=el('pre',{class:'code',style:'margin-top:8px'});
+  var RISK=/<\s*script|on\w+\s*=|<\s*img|<\s*svg|javascript:/i;
+  function post(){
+    var v=inp.value;A.innerHTML='';
+    if(RISK.test(v)){A.append(el('div',{class:'fake'},'Gesimuleerde pop-up: hier zou nu code van de aanvaller draaien in de browser van elke bezoeker.'),el('p',{class:'muted',style:'margin:8px 0 0;font-size:13px'},'De site zette je invoer ongeschoond in de pagina.'));}
+    else A.textContent=v||'(leeg)';
+    B.textContent=v||'(leeg)';Bc.textContent='Opgeslagen als: '+esc(v);
+  }
+  var go=el('button',{class:'btn',type:'button',onclick:post},'Plaatsen');
+  var ex=el('div',{class:'chips',style:'margin-top:12px'});
+  [['Gewone reactie','Leuk spel, ik leer veel!'],['Script-voorbeeld',T("{script}alert('hoi'){/script}")],['Afbeelding-voorbeeld',T('{img src=x onerror=alert(1)}')]].forEach(function(e){
+    ex.append(el('button',{class:'chip',type:'button',onclick:function(){inp.value=e[1];post();}},e[0]));
+  });
+  var c1=el('div',{class:'card'},
+    el('p',{class:'q'},'Een gastenboek toont wat bezoekers typen. Probeer de voorbeelden. Links zie je wat een onbeveiligde site doet (gesimuleerd, er draait hier niets echts), rechts wat er gebeurt als de invoer wordt geschoond.'),
+    el('label',{class:'lab',for:'m7i'},'Reactie'),inp,ex,el('div',{class:'row'},go),
+    el('div',{class:'grid2',style:'margin-top:14px'},el('div',{},el('label',{class:'lab'},'Zonder bescherming'),A),el('div',{},el('label',{class:'lab'},'Met bescherming'),B,Bc)));
+  post();
+  inp.value='';
+  var starter='function maakSchoon(tekst) {\n  // Vervang gevaarlijke tekens door veilige HTML-tekens:\n  // &  wordt  &amp;     <  wordt  &lt;     >  wordt  &gt;\n  // "  wordt  &quot;    \'  wordt  &#39;\n  return tekst;\n}';
+  var tests=[
+    {args:['gewone tekst'],expect:'gewone tekst'},
+    {args:['Tom & Jerry'],expect:'Tom &amp; Jerry'},
+    {args:['<b>hoi</b>'],expect:'&lt;b&gt;hoi&lt;/b&gt;'},
+    {args:['"hallo"'],expect:'&quot;hallo&quot;'},
+    {args:["it's"],expect:'it&#39;s'},
+    {args:['<'+'script>alert(1)<'+'/script>'],expect:'&lt;script&gt;alert(1)&lt;/script&gt;'}
+  ];
+  var c2=el('div',{class:'card'},el('p',{class:'q'},'Nu jij als verdediger. Schrijf de functie die invoer schoonmaakt voordat de site hem toont. Tip: begin met het &-teken, anders vervang je je eigen vervangingen.'),codeRunner({fn:'maakSchoon',starter:starter,tests:tests,onPass:function(){if(!s2){s2=true;win();}}}));
+  root.append(c1,c2);
+}
+
+var MISSIONS=[
+ {id:'m1',title:'De regels van het spel',tag:'Ethiek',xp:50,brief:'Wat een witte hoed van een inbreker onderscheidt, is toestemming. Beantwoord vijf situaties.',build:m1,hints:[]},
+ {id:'m2',title:'Spot de phishingmail',tag:'Social engineering',xp:60,brief:'De meeste aanvallen beginnen niet bij een computer maar bij een mens. Markeer de waarschuwingstekens in deze mail.',build:m2,hints:['Kijk naar het domein achter het @-teken en vergelijk het met de bank zelf.','Let op woorden die haast veroorzaken.','Een link kan er anders uitzien dan waar hij heen gaat.']},
+ {id:'m3',title:'De vergeten notitie',tag:'Webbeveiliging',xp:60,brief:'Ontwikkelaars laten soms notities achter in de code. Een tester leest die bij een oefensite altijd na.',build:m3,hints:['Open de paginabron en lees alle regels.','Let op regels tussen de tekens voor commentaar.','Een testaccount heeft een gebruikersnaam en een wachtwoord. Let op hoofdletters.']},
+ {id:'m4',title:'Wachtwoordlab',tag:'Wachtwoorden',xp:80,brief:'Leer hoe aanvallers wachtwoorden kraken en waarom lengte en willekeur het winnen van slimme tekens.',build:m4,hints:['Langer is belangrijker dan ingewikkelder.','Veelgebruikte woorden zijn zwak, ook met een @ of 0 erin.','Kies vijf willekeurige woorden met streepjes ertussen.']},
+ {id:'m5',title:'Geheime berichten',tag:'Cryptografie',xp:80,brief:'Kraak twee codes en ontdek waarom de ene versleuteling is en de andere alleen een vermomming.',build:m5,hints:['Schuif langzaam en kijk wanneer er echte woorden verschijnen.','Het eerste woord van de zin is "HET".','Het geheime woord staat in hoofdletters aan het eind van de zin.']},
+ {id:'m6',title:'De nep-database',tag:'Injectie',xp:100,brief:'Een gesimuleerd inlogscherm met een klassieke fout. Eerst ontdek je hem, daarna repareer je hem.',build:m6,hints:['Typ eens één enkel teken: \' in het gebruikersnaamveld.','Probeer in het wachtwoordveld: \' OR \'1\'=\'1','Of typ bij de gebruikersnaam: admin\' --']},
+ {id:'m7',title:'De verdediger',tag:'Programmeren',xp:100,brief:'Een goede hacker kan ook verdedigen. Schrijf echte JavaScript die kwaadaardige invoer onschadelijk maakt.',build:m7,hints:['Gebruik tekst.replace(/&/g, "&amp;") en keer daarna door met de andere tekens.','Je kunt replace achter elkaar zetten: tekst.replace(...).replace(...)','Volgorde: eerst &, dan <, >, " en \'.']}
+];
+
+/* ---------- Code-lab ---------- */
+function sanitizeInto(host,html){
+  var doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,link,base,meta').forEach(function(n){n.remove();});
+  doc.querySelectorAll('*').forEach(function(n){
+    Array.prototype.slice.call(n.attributes).forEach(function(a){
+      if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))n.removeAttribute(a.name);
+    });
+  });
+  var sh=host.shadowRoot||host.attachShadow({mode:'open'});
+  sh.replaceChildren();
+  var base=document.createElement('style');
+  base.textContent=':host{all:initial;display:block;color:#1a1a1a;background:#fff;font:16px/1.5 system-ui,sans-serif;padding:14px}h1,h2{margin:.3em 0}';
+  sh.append(base);
+  doc.head.querySelectorAll('style').forEach(function(s){sh.append(s.cloneNode(true));});
+  Array.prototype.slice.call(doc.body.childNodes).forEach(function(n){sh.append(n);});
+  sh.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault();});
+  sh.addEventListener('submit',function(e){e.preventDefault();});
+  return sh;
+}
+var LAB=[
+ {id:'h1',kind:'html',title:'Eerste pagina',goal:'Maak een kop (h1) met je naam en daaronder een alinea (p) over wat je wilt leren.',starter:cm('Typ hier je HTML')+'\n',
+  check:function(s){var h=s.querySelector('h1'),p=s.querySelector('p');return [['Een <h1> met tekst',!!h&&h.textContent.trim().length>0],['Een <p> met tekst',!!p&&p.textContent.trim().length>0]];},
+  hint:'Een kop schrijf je als <h1>Tekst</h1>, een alinea als <p>Tekst</p>.'},
+ {id:'h2',kind:'html',title:'Lijst en link',goal:'Maak een lijst (ul) met minstens 3 punten (li) en een link (a) met een href.',starter:'<h1>Mijn hacklijst</h1>\n'+cm('Maak hier de lijst en de link')+'\n',
+  check:function(s){var l=s.querySelectorAll('ul li'),a=s.querySelector('a[href]');return [['Een <ul> met minstens 3 <li>',l.length>=3],['Een <a> met een href',!!a&&a.getAttribute('href').length>0]];},
+  hint:'<ul><li>punt</li></ul> en <a href="https://example.com">tekst</a>.'},
+ {id:'h3',kind:'html',title:'Inlogformulier',goal:'Bouw een formulier met een tekstveld voor de gebruikersnaam, een wachtwoordveld en een knop. Geef het wachtwoordveld autocomplete="current-password", zodat wachtwoordmanagers het herkennen.',starter:'<form>\n  '+cm('Jouw velden hier')+'\n</form>\n',
+  check:function(s){return [['Een <form>',!!s.querySelector('form')],['Een tekstveld',!!s.querySelector('input[type=text],input:not([type])')],['Een wachtwoordveld met type="password"',!!s.querySelector('input[type=password]')],['autocomplete="current-password" op het wachtwoordveld',!!s.querySelector('input[type=password][autocomplete=current-password]')],['Een knop om te versturen',!!s.querySelector('button,input[type=submit]')]];},
+  hint:'<input type="password" autocomplete="current-password"> en <button>Inloggen</button>.'},
+ {id:'h4',kind:'html',title:'Stijl met CSS',goal:'Geef de h1 een andere kleur met een style-blok.',starter:'<style>\n  /* jouw CSS hier */\n</style>\n<h1>Hack de kleur</h1>\n',
+  check:function(s){var h=s.querySelector('h1');var c=h?getComputedStyle(h).color:'';return [['Een <h1> op de pagina',!!h],['De kleur van de h1 is aangepast',!!h&&c!=='rgb(26, 26, 26)']];},
+  hint:'h1 { color: crimson; }'},
+ {id:'j1',kind:'js',title:'Verdubbelen',goal:'Schrijf een functie verdubbel(n) die het getal keer 2 teruggeeft.',fn:'verdubbel',starter:'function verdubbel(n) {\n  \n}',tests:[{args:[2],expect:4},{args:[0],expect:0},{args:[-3],expect:-6},{args:[2.5],expect:5}],hint:'return n * 2;'},
+ {id:'j2',kind:'js',title:'Tekst omkeren',goal:'Schrijf omkeren(tekst) die de tekst achterstevoren teruggeeft.',fn:'omkeren',starter:'function omkeren(tekst) {\n  \n}',tests:[{args:['abc'],expect:'cba'},{args:[''],expect:''},{args:['hacker'],expect:'rekcah'}],hint:'tekst.split("").reverse().join("")'},
+ {id:'j3',kind:'js',title:'Caesar-cijfer',goal:'Schrijf caesar(tekst, shift) voor hoofdletters: schuif elke letter shift plekken op in het alfabet (na Z volgt weer A). Andere tekens blijven staan.',fn:'caesar',starter:'function caesar(tekst, shift) {\n  \n}',tests:[{args:['ABC',1],expect:'BCD'},{args:['XYZ',3],expect:'ABC'},{args:['HALLO WERELD',5],expect:'MFQQT BJWJQI'}],hint:'Gebruik charCodeAt en String.fromCharCode. A is 65. Reken met (code - 65 + shift) % 26.'},
+ {id:'j4',kind:'js',title:'Wachtwoordcheck',goal:'Schrijf isSterk(ww): true als het wachtwoord minstens 12 tekens heeft, een cijfer en een hoofdletter bevat. Anders false.',fn:'isSterk',starter:'function isSterk(ww) {\n  \n}',tests:[{args:['Kort1'],expect:false},{args:['langwachtwoord1'],expect:false},{args:['LangWachtwoord'],expect:false},{args:['LangWachtwoord1'],expect:true}],hint:'Gebruik ww.length en de patronen /\\d/ en /[A-Z]/ met .test(ww).'}
+];
+var labCur='h1';
+function labWin(id){if(S.lab[id])return;S.lab[id]=true;S.xp+=15;save();updateHeader();toast('+15 XP');var c=document.querySelector('.chip[data-id="'+id+'"]');if(c&&!c.querySelector('.ok'))c.append(el('span',{class:'ok'},'✓'));}
+function renderLab(){
+  var chips=el('div',{class:'chips',role:'group','aria-label':'Opdrachten'});
+  LAB.forEach(function(l){
+    var c=el('button',{class:'chip',type:'button','data-id':l.id,'aria-pressed':String(l.id===labCur),onclick:function(){labCur=l.id;render();}},(l.kind==='html'?'HTML ':'JS ')+l.title,S.lab[l.id]?el('span',{class:'ok'},'✓'):null);
+    chips.append(c);
+  });
+  var l=LAB.filter(function(x){return x.id===labCur;})[0];
+  var panel=el('div',{class:'card'});
+  panel.append(el('div',{class:'row',style:'justify-content:space-between'},el('h3',{style:'font-size:20px'},l.title),el('span',{class:'xp-pill'},S.lab[l.id]?'Voltooid':'+15 XP')),el('p',{class:'q',style:'margin-top:8px'},l.goal));
+  if(l.kind==='html'){
+    var ta=el('textarea',{class:'editor',spellcheck:'false',autocapitalize:'off','aria-label':'HTML-editor',rows:'9'});ta.value=l.starter;
+    ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');}});
+    var host=el('div',{class:'preview','aria-label':'Voorbeeld van je pagina'});
+    var out=el('ul',{class:'tests'});var msg=el('p',{class:'fb',role:'status'});
+    var sh;function draw(){sh=sanitizeInto(host,ta.value);}
+    ta.addEventListener('input',draw);
+    var btn=el('button',{class:'btn',type:'button',onclick:function(){
+      draw();out.innerHTML='';var r=l.check(sh);var all=true;
+      r.forEach(function(x){if(!x[1])all=false;out.append(el('li',{class:x[1]?'ok':'no'},(x[1]?'✓ ':'✗ ')+x[0]));});
+      if(all){msg.className='fb good';msg.textContent='Goed gedaan.';labWin(l.id);}else{msg.className='fb bad';msg.textContent='Nog niet alles klopt.';}
+    }},'Controleer');
+    panel.append(ta,el('div',{class:'row',style:'margin-top:10px'},btn),msg,out,el('label',{class:'lab',style:'margin-top:14px;margin-bottom:0'},'Voorbeeld'),host);
+    draw();
+  }else{
+    panel.append(codeRunner({fn:l.fn,starter:l.starter,tests:l.tests,onPass:function(){labWin(l.id);}}));
+  }
+  var hb=el('div',{class:'hintbox'});var hp=el('p',{class:'fb',style:'color:var(--cyan)'});
+  hb.append(el('button',{class:'btn ghost',type:'button',onclick:function(){hp.textContent='Hint: '+l.hint;}},'Hint tonen'),hp);
+  panel.append(hb);
+  main.append(el('p',{class:'brief'},'Hier schrijf je zelf code. Bij HTML en CSS zie je direct het resultaat. Bij JavaScript test de academie je functie. Elke opdracht levert eenmalig 15 XP op.'),chips,panel);
+}
+
+/* ---------- Woordenboek ---------- */
+var GLOSS=[
+ ['Witte hoed','Ethisch hacker die met toestemming systemen test om ze veiliger te maken.'],
+ ['Zwarte hoed','Hacker die zonder toestemming inbreekt, meestal voor eigen gewin.'],
+ ['Grijze hoed','Zoekt zonder toestemming naar lekken, maar meldt ze vaak. Ook dit kan strafbaar zijn.'],
+ ['Pentest','Een afgesproken en gecontroleerde aanval op een systeem om zwakke plekken te vinden.'],
+ ['Scope','Welke systemen en methoden bij een opdracht mogen. Alles daarbuiten mag niet.'],
+ ['Verantwoord melden','Een gevonden kwetsbaarheid eerst privé melden aan de eigenaar, met tijd om te repareren.'],
+ ['Phishing','Nepberichten die je laten inloggen, betalen of codes laten delen.'],
+ ['Social engineering','Mensen manipuleren in plaats van computers, bijvoorbeeld via een belletje of een nepmail.'],
+ ['Brute force','Alle mogelijkheden uitproberen tot de goede is gevonden.'],
+ ['Hash','Eenrichtingsberekening. Sites bewaren een hash van je wachtwoord, niet het wachtwoord zelf.'],
+ ['Encryptie','Gegevens onleesbaar maken voor iedereen zonder de juiste sleutel.'],
+ ['Caesar-cijfer','Elke letter een vast aantal plekken opschuiven in het alfabet. Er zijn maar 25 opties, dus makkelijk te kraken.'],
+ ['Base64','Manier om gegevens als tekst op te schrijven. Geen versleuteling, want er is geen sleutel.'],
+ ['SQL-injectie','Invoer die de databaseopdracht zelf verandert. Voorkom je met geparametriseerde queries.'],
+ ['XSS','Een site toont ongeschoonde invoer, waardoor een script in de browser van andere bezoekers draait. Voorkom je door uitvoer te escapen.'],
+ ['Tweestapsverificatie','Naast je wachtwoord een tweede bewijs, zoals een code uit een app.'],
+ ['Zero-day','Kwetsbaarheid die de maker nog niet kent, dus er bestaat nog geen oplossing.'],
+ ['CTF','Capture the Flag: een oefenspel of wedstrijd waarin je beveiligingspuzzels oplost en een geheime vlag vindt.']
+];
+function renderGloss(){
+  var f=el('input',{type:'search',id:'gf',placeholder:'Zoek een begrip','aria-label':'Zoek een begrip',autocomplete:'off'});
+  var dl=el('dl');
+  function draw(){var q=f.value.trim().toLowerCase();dl.innerHTML='';var n=0;
+    GLOSS.forEach(function(g){if(!q||g[0].toLowerCase().indexOf(q)>-1||g[1].toLowerCase().indexOf(q)>-1){n++;dl.append(el('div',{},el('dt',{},g[0]),el('dd',{},g[1])));}});
+    if(!n)dl.append(el('p',{class:'muted'},'Geen begrip gevonden.'));
+  }
+  f.addEventListener('input',draw);draw();
+  main.append(el('p',{class:'brief'},'De belangrijkste begrippen uit de missies.'),f,el('div',{style:'margin-top:14px'},dl));
+}
+
+/* ---------- Weergave ---------- */
+var main=$('#main');var tab='missies';var cur=null;
+function intro(){
+  return el('div',{class:'card'},
+    el('h2',{style:'font-size:20px'},'Welkom, rekruut'),
+    el('p',{class:'muted',style:'margin:6px 0 0;max-width:66ch'},'Je leert hoe aanvallers denken, zodat je systemen kunt beschermen. Elke missie is een veilige simulatie. Verdien XP, stijg in rang en schrijf in het Code-lab je eigen code.'),
+    el('div',{class:'rules'},
+      el('div',{class:'rule'},el('b',{},'Alleen met toestemming'),el('span',{},'Test alleen wat van jou is of waarvoor je schriftelijk akkoord hebt.')),
+      el('div',{class:'rule'},el('b',{},'Niets kapotmaken'),el('span',{},'Geen gegevens meenemen, wijzigen of verwijderen.')),
+      el('div',{class:'rule'},el('b',{},'Melden wat je vindt'),el('span',{},'Een lek vertel je aan de eigenaar, niet aan de wereld.'))));
+}
+function unlocked(i){return i===0||S.done[MISSIONS[i-1].id];}
+function renderMap(){
+  var ul=el('ul',{class:'missions'});
+  MISSIONS.forEach(function(m,i){
+    var lock=!unlocked(i);var done=S.done[m.id];
+    var b=el('button',{class:'mission',type:'button',disabled:lock?'':null,onclick:function(){cur=i;render();window.scrollTo(0,0);}},
+      el('span',{class:'mnum'},String(i+1).padStart(2,'0')),
+      el('span',{style:'min-width:0'},el('span',{class:'mtitle',style:'display:block'},m.title),el('span',{class:'mmeta'},m.tag+' · '+m.xp+' XP')),
+      el('span',{class:'st '+(done?'done':lock?'':'open')},done?'Voltooid':lock?'Vergrendeld':'Open'));
+    ul.append(el('li',{},b));
+  });
+  main.append(intro(),el('h2',{class:'h2'},'Missies'),ul);
+}
+function renderMission(i){
+  var m=MISSIONS[i];
+  var slot=el('div');
+  function win(){
+    var already=S.done[m.id];
+    if(already){slot.innerHTML='';slot.append(el('div',{class:'banner'},el('strong',{},'Opnieuw gehaald'),el('span',{class:'muted'},'Geen extra XP.')));return;}
+    var gain=Math.max(10,m.xp-10*(S.hints[m.id]||0));
+    S.done[m.id]=true;S.xp+=gain;save();updateHeader();toast('+'+gain+' XP');
+    slot.innerHTML='';
+    var nb=i+1<MISSIONS.length?el('button',{class:'btn',type:'button',onclick:function(){cur=i+1;render();window.scrollTo(0,0);}},'Volgende missie'):el('button',{class:'btn',type:'button',onclick:function(){cur=null;render();window.scrollTo(0,0);}},'Terug naar overzicht');
+    slot.append(el('div',{class:'banner',role:'status'},el('strong',{},'Missie voltooid. +'+gain+' XP'),nb));
+    slot.scrollIntoView({block:'nearest'});
+  }
+  var body=el('div',{class:'stack'});
+  main.append(el('button',{class:'btn ghost',type:'button',onclick:function(){cur=null;render();window.scrollTo(0,0);}},'← Alle missies'),
+    el('div',{class:'mhead'},el('h2',{},'Missie '+(i+1)+': '+m.title),el('span',{class:'tag'},m.tag)),
+    el('p',{class:'brief'},m.brief),body);
+  m.build(body,win);
+  if(m.hints&&m.hints.length){
+    var hb=el('div',{class:'hintbox'});var list=el('ol',{class:'hintlist'});
+    var btn=el('button',{class:'btn ghost',type:'button'});
+    function dh(){list.innerHTML='';var u=S.hints[m.id]||0;for(var k=0;k<u;k++)list.append(el('li',{},m.hints[k]));var left=m.hints.length-u;btn.textContent=left>0?'Hint tonen (-10 XP)':'Geen hints meer';btn.disabled=left<=0||!!S.done[m.id];}
+    btn.addEventListener('click',function(){var u=S.hints[m.id]||0;if(u<m.hints.length){S.hints[m.id]=u+1;save();dh();}});
+    dh();hb.append(btn,list);main.append(hb);
+  }
+  main.append(slot);
+  if(S.done[m.id])slot.append(el('div',{class:'banner'},el('strong',{},'Al voltooid'),el('span',{class:'muted'},'Je mag opnieuw oefenen zonder extra XP.')));
+}
+function render(){
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.tab===tab));});
+  main.replaceChildren();
+  if(tab==='missies')(cur===null)?renderMap():renderMission(cur);
+  else if(tab==='lab')renderLab();
+  else renderGloss();
+}
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){tab=t.dataset.tab;render();});});
+var rs=$('#reset'),rt;
+rs.addEventListener('click',function(){
+  if(rs.dataset.armed){S={xp:0,done:{},lab:{},hints:{}};save();rs.dataset.armed='';rs.textContent='Voortgang wissen';cur=null;updateHeader();render();toast('Voortgang gewist');clearTimeout(rt);}
+  else{rs.dataset.armed='1';rs.textContent='Zeker weten? Klik nogmaals';rt=setTimeout(function(){rs.dataset.armed='';rs.textContent='Voortgang wissen';},4000);}
+});
+updateHeader();render();
+})();
+</script>
+
+</body></html>

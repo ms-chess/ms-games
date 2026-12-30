@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basketbal Scorebord</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;color:#fff;font-family:system-ui,-apple-system,sans-serif;user-select:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+.top{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.q{background:#2a2a2a;border:0;color:#fff;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700}
+.ctl{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.ctl button{background:#2a2a2a;border:0;color:#fff;border-radius:12px;padding:10px 16px;font-size:16px;font-weight:600}
+.ctl .go{background:#1f9d55}.ctl .stop{background:#c0392b}
+.teams{flex:1;display:flex;gap:10px;min-height:0}
+.team{flex:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;padding:10px;min-width:0}
+.a{background:#c0392b}.b{background:#2563eb}
+.name{width:100%;background:transparent;border:0;color:#fff;text-align:center;font-size:22px;font-weight:800;text-transform:uppercase;outline:none}
+.score{flex:1;display:flex;align-items:center;font-size:clamp(80px,26vw,200px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.btns button{background:rgba(0,0,0,.3);border:0;color:#fff;border-radius:14px;padding:18px 0;font-size:22px;font-weight:800}
+.btns button:active{background:rgba(255,255,255,.35)}
+.fouls{margin:8px 0 2px;font-size:14px;opacity:.9}
+.fouls button{background:rgba(0,0,0,.3);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;margin-left:6px}
+.bottom{display:flex;gap:8px;justify-content:center;padding:10px 0}
+.bottom button{background:#2a2a2a;border:0;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:600}
+@media (orientation:landscape){.clock{font-size:34px}.score{font-size:clamp(60px,22vh,180px)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="q" id="qBtn">Kwart 1</button>
+  <div class="clock" id="clock">10:00</div>
+</div>
+<div class="ctl">
+  <button class="go" id="start">Start</button>
+  <button id="minus">−1 min</button>
+  <button id="plus">+1 min</button>
+</div>
+<div class="teams">
+  <div class="team a">
+    <input class="name" id="nameA" value="Thuis" maxlength="12">
+    <div class="score" id="sA">0</div>
+    <div class="fouls">Fouls: <span id="fA">0</span><button data-f="A">+</button></div>
+    <div class="btns">
+      <button data-t="A" data-p="1">+1</button><button data-t="A" data-p="2">+2</button><button data-t="A" data-p="3">+3</button>
+    </div>
+  </div>
+  <div class="team b">
+    <input class="name" id="nameB" value="Uit" maxlength="12">
+    <div class="score" id="sB">0</div>
+    <div class="fouls">Fouls: <span id="fB">0</span><button data-f="B">+</button></div>
+    <div class="btns">
+      <button data-t="B" data-p="1">+1</button><button data-t="B" data-p="2">+2</button><button data-t="B" data-p="3">+3</button>
+    </div>
+  </div>
+</div>
+<div class="bottom">
+  <button id="undo">Ongedaan</button>
+  <button id="reset">Reset</button>
+</div>
+<script>
+var KEY="bb-scorebord";
+var s={A:0,B:0,fA:0,fB:0,q:1,secs:600,nameA:"Thuis",nameB:"Uit"};
+var hist=[],timer=null,confirmReset=false;
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d)s=Object.assign(s,d)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function fmt(n){var m=Math.floor(n/60),x=n%60;return m+":"+(x<10?"0":"")+x}
+function render(){
+  $("sA").textContent=s.A;$("sB").textContent=s.B;
+  $("fA").textContent=s.fA;$("fB").textContent=s.fB;
+  $("qBtn").textContent="Kwart "+s.q;
+  $("clock").textContent=fmt(s.secs);
+  $("nameA").value=s.nameA;$("nameB").value=s.nameB;
+  $("start").textContent=timer?"Pauze":"Start";
+  $("start").className=timer?"stop":"go";
+  $("reset").textContent=confirmReset?"Zeker weten?":"Reset";
+  save();
+}
+function snap(){hist.push(JSON.stringify({A:s.A,B:s.B,fA:s.fA,fB:s.fB}));if(hist.length>100)hist.shift()}
+document.querySelectorAll("[data-p]").forEach(function(b){
+  b.onclick=function(){snap();s[b.dataset.t]+=+b.dataset.p;render()}
+});
+document.querySelectorAll("[data-f]").forEach(function(b){
+  b.onclick=function(){snap();s["f"+b.dataset.f]++;render()}
+});
+$("undo").onclick=function(){
+  var h=hist.pop();if(!h)return;
+  var d=JSON.parse(h);s.A=d.A;s.B=d.B;s.fA=d.fA;s.fB=d.fB;render()
+};
+$("start").onclick=function(){
+  if(timer){clearInterval(timer);timer=null}
+  else{timer=setInterval(function(){
+    if(s.secs>0){s.secs--}
+    if(s.secs<=0){clearInterval(timer);timer=null;try{navigator.vibrate&&navigator.vibrate(500)}catch(e){}}
+    render()
+  },1000)}
+  render()
+};
+$("plus").onclick=function(){s.secs+=60;render()};
+$("minus").onclick=function(){s.secs=Math.max(0,s.secs-60);render()};
+$("qBtn").onclick=function(){s.q=s.q>=4?1:s.q+1;s.secs=600;s.fA=0;s.fB=0;
+  if(timer){clearInterval(timer);timer=null}render()};
+$("nameA").oninput=function(){s.nameA=this.value;save()};
+$("nameB").oninput=function(){s.nameB=this.value;save()};
+$("reset").onclick=function(){
+  if(!confirmReset){confirmReset=true;render();setTimeout(function(){confirmReset=false;render()},3000);return}
+  if(timer){clearInterval(timer);timer=null}
+  s.A=0;s.B=0;s.fA=0;s.fB=0;s.q=1;s.secs=600;hist=[];confirmReset=false;render()
+};
+load();render();
+</script>
+</body>
+</html>

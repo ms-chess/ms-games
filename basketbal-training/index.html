@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basketbal Training</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#111;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px}
+.sub{opacity:.7;margin:0 0 16px;font-size:15px}
+.cat{display:flex;align-items:center;gap:12px;background:#222;border:2px solid #222;border-radius:16px;padding:14px;margin-bottom:10px;width:100%;color:#fff;text-align:left;font-size:16px}
+.cat.on{border-color:#f97316;background:#2b1d12}
+.cat .box{width:26px;height:26px;border-radius:8px;border:2px solid #666;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900}
+.cat.on .box{background:#f97316;border-color:#f97316}
+.cat b{display:block;font-size:18px}
+.cat small{opacity:.7}
+.grp{margin-bottom:10px}
+.hd{display:flex;align-items:center;gap:12px;background:#222;border:2px solid #222;border-radius:16px;padding:14px;width:100%;color:#fff;text-align:left;font-size:16px}
+.hd.on{border-color:#f97316}
+.hd b{display:block;font-size:18px}
+.hd small{opacity:.7}
+.hd .ar{margin-left:auto;font-size:20px;opacity:.7}
+.lst{padding:6px 0 0}
+.tools{display:flex;gap:8px;margin:4px 0 8px}
+.tools button{flex:1;background:#2a2a2a;border:0;color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:600}
+.dr{display:flex;align-items:center;gap:10px;background:#1b1b1b;border:2px solid #1b1b1b;border-radius:12px;padding:10px 12px;margin-bottom:6px;width:100%;color:#fff;text-align:left;font-size:15px}
+.dr.on{border-color:#f97316;background:#2b1d12}
+.dr .box{width:22px;height:22px;border-radius:6px;border:2px solid #666;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.dr.on .box{background:#f97316;border-color:#f97316}
+.dr .lv{margin-left:auto;font-size:12px;opacity:.7;white-space:nowrap}
+.figwrap{background:#1b1b1b;border-radius:16px;margin:0 0 12px;display:flex;justify-content:center}
+#fig{width:100%;max-width:240px;height:auto;aspect-ratio:1/1}
+.rest .figwrap{opacity:.6}
+.views{display:flex;gap:6px;margin:-4px 0 12px}
+.stepT{font-size:20px;font-weight:700;line-height:1.3;min-height:78px;margin:4px 0}
+.legend{font-size:12px;opacity:.6;margin:-4px 0 10px;line-height:1.3}
+.views button{flex:1;font-size:13px;background:#2a2a2a;border:2px solid #2a2a2a;color:#fff;border-radius:10px;padding:9px 0;font-size:14px;font-weight:700}
+.views button.on{border-color:#f97316;background:#2b1d12}
+.ov{position:fixed;inset:0;background:#111;z-index:10;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.ov h1{font-size:24px;margin:0 0 6px}
+.ov ol{padding-left:20px;margin:8px 0 14px;line-height:1.5;font-size:15px;opacity:.9}
+.ov label.big{text-align:center;cursor:pointer}
+.thumbs{display:flex;gap:4px;overflow-x:auto;margin:12px 0}
+.thumbs img{height:70px;border-radius:6px;flex:none}
+.out{white-space:pre-wrap;font-size:17px;line-height:1.5;margin:10px 0 14px}
+.note{font-size:12px;opacity:.6;line-height:1.3;margin-top:8px}
+.plan{background:#1b1b1b;border-radius:16px;padding:12px;margin-bottom:14px}
+.plan h2{font-size:15px;margin:0 0 8px;opacity:.7;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.today{display:flex;align-items:center;gap:10px}
+.today b{display:block;font-size:18px}
+.today small{opacity:.7}
+.today button,.day button{background:#f97316;border:0;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;margin-left:auto}
+.link{background:none;border:0;color:#fdba74;font-size:14px;padding:8px 0 0;font-weight:600}
+.day{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #2a2a2a;font-size:15px}
+.day.now{color:#fdba74}
+.day small{opacity:.7;display:block}
+.day .rest{margin-left:auto;opacity:.6;font-size:13px}
+.chbox{background:#1b1b1b;border-radius:16px;padding:16px;margin-bottom:12px}
+.bigNum{font-size:96px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}
+.step{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}
+.step button{width:64px;height:64px;border-radius:32px;border:0;background:#2a2a2a;color:#fff;font-size:30px;font-weight:800}
+.step span{font-size:64px;font-weight:900;min-width:110px;text-align:center}
+.hist{font-size:14px;opacity:.7;line-height:1.5}
+.big{display:block;width:100%;background:#f97316;border:0;color:#fff;border-radius:16px;padding:18px;font-size:20px;font-weight:800;margin-top:12px}
+.big:disabled{opacity:.4}
+.ghost{background:#2a2a2a}
+.stat{margin-top:14px;opacity:.7;font-size:14px;text-align:center}
+.hidden{display:none}
+.bar{height:8px;background:#2a2a2a;border-radius:4px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:#f97316;width:0}
+.lbl{opacity:.7;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.dname{font-size:30px;font-weight:900;margin:6px 0 10px}
+.desc{font-size:17px;line-height:1.4;opacity:.9;min-height:72px}
+.time{font-size:72px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+.rest .time{color:#22c55e}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.next{margin-top:14px;opacity:.7;font-size:15px;text-align:center}
+.done{text-align:center;padding-top:60px}
+.done h1{font-size:40px}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>Training</h1>
+  <p class="sub">Tik op een onderdeel om je eigen oefeningen te kiezen.</p>
+  <div id="plan"></div>
+  <button class="cat on" id="chalBtn"><span><b>Uitdagingen</b><small>Probeer je eigen records te verbreken</small></span></button>
+  <div id="cats"></div>
+  <button class="big" id="startBtn">Start training</button>
+  <div class="stat" id="stat"></div>
+</div>
+
+<div id="chal" class="hidden"><div id="chalBody"></div></div>
+
+<div id="run" class="hidden">
+  <div class="lbl" id="cnt"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="figwrap"><svg id="fig" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="views" id="views"><button data-v="0" class="on">Voor</button><button data-v="90">Zij</button><button data-v="180">Achter</button><button data-v="spin">Draai</button></div>
+  <div class="views" id="views2"><button id="rt" class="on">Route aan</button><button id="snd">Geluid uit</button><button id="stepBtn">Stappen</button></div>
+  <div class="legend">Stippellijn = route van de bal. Pijl = richting. Kruis = waar de bal de grond raakt.</div>
+  <div id="stepbox" class="hidden"><div class="lbl" id="stepN"></div><div class="stepT" id="stepT"></div><div class="row"><button class="big ghost" id="sPrev">Vorige</button><button class="big" id="sNext">Volgende</button></div></div>
+  <div class="lbl" id="catName"></div>
+  <div class="dname" id="dname"></div>
+  <div class="desc" id="desc"></div>
+  <div class="time" id="time"></div>
+  <div class="row">
+    <button class="big ghost" id="pause">Pauze</button>
+    <button class="big ghost" id="skip">Volgende</button>
+  </div>
+  <button class="big ghost" id="recBtn">Opnemen en feedback</button>
+  <button class="big ghost" id="stop">Stoppen</button>
+  <div class="next" id="next"></div>
+</div>
+
+<div id="end" class="hidden done">
+  <h1>Klaar!</h1>
+  <p class="sub" id="endTxt"></p>
+  <button class="big" id="again">Terug naar menu</button>
+</div>
+
+
+<div id="rec" class="ov hidden">
+  <h1>Opnemen en feedback</h1>
+  <div class="sub" id="recName"></div>
+  <ol>
+    <li>Zet je telefoon neer, zodat je hele lichaam en de bal te zien zijn.</li>
+    <li>Film 10 tot 20 seconden van de oefening.</li>
+    <li>Claude kijkt naar foto's uit je video en zegt wat je kunt verbeteren.</li>
+  </ol>
+  <div id="recPick">
+    <label class="big" for="f1">Film met achtercamera</label><input id="f1" type="file" accept="video/*" capture="environment" hidden>
+    <label class="big ghost" for="f2">Film met selfiecamera</label><input id="f2" type="file" accept="video/*" capture="user" hidden>
+    <label class="big ghost" for="f3">Kies een video uit je galerij</label><input id="f3" type="file" accept="video/*" hidden>
+  </div>
+  <div class="thumbs" id="recThumbs"></div>
+  <div id="recStatus" class="lbl"></div>
+  <div class="out" id="recOut"></div>
+  <button class="big ghost" id="recAgain" style="display:none">Nog een keer opnemen</button>
+  <button class="big ghost" id="recClose">Terug naar de training</button>
+  <div class="note">Er worden een paar losse foto's uit je video naar Claude gestuurd, alleen nadat je een video hebt gekozen. De video zelf blijft op je telefoon. De feedback komt van Claude die naar die foto's kijkt. Het is geen exacte meting en hij kan zich vergissen.</div>
+</div>
+
+<script>
+var REST=10;
+var CATS=[
+ {id:'warm',name:'Warming-up',drills:[
+  {n:'Jumping jacks',t:40,l:1,d:'Spring met je armen en benen wijd en weer dicht. Rustig tempo, adem door.'},
+  {n:'Hoge knieën',t:30,l:1,d:'Op de plek rennen en je knieën tot heupniveau optillen.'},
+  {n:'Squats',t:30,l:1,d:'Zak door je knieën alsof je gaat zitten. Rug recht, knieën niet voorbij je tenen.'},
+  {n:'Armen draaien',t:20,l:1,d:'Draai je armen in grote cirkels, eerst vooruit, dan achteruit.'},
+  {n:'Hielen naar billen',t:30,l:1,d:'Ren op de plek en schop je hielen naar je billen.'},
+  {n:'Lunges',t:40,l:2,d:'Grote stap vooruit, zak door je knieën, duw terug. Wissel links en rechts af.'},
+  {n:'Touwtje springen (zonder touw)',t:40,l:2,d:'Spring op je tenen alsof je een touw hebt. Blijf licht op je voeten.'},
+  {n:'Pols en enkels losmaken',t:20,l:1,d:'Draai je polsen en enkels rond zodat ze los zijn voor het dribbelen en springen.'}]},
+ {id:'drib',name:'Dribbelen',drills:[
+  {n:'Rechterhand dribbel',t:45,l:1,d:'Dribbel alleen met rechts. Kijk omhoog, niet naar de bal. Gebruik je vingertoppen.'},
+  {n:'Linkerhand dribbel',t:45,l:1,d:'Hetzelfde met links. Het voelt lastig, dat is normaal. Rustig blijven.'},
+  {n:'Hoog en laag',t:45,l:1,d:'Wissel af: een paar keer hard en hoog, dan zacht en laag dribbelen.'},
+  {n:'Pound dribbel',t:45,l:1,d:'Stuiter de bal zo hard mogelijk op de plek, tot heuphoogte. Wissel van hand.'},
+  {n:'Kruisdribbel (crossover)',t:45,l:2,d:'Stuiter de bal van links naar rechts voor je lichaam. Houd de bal laag.'},
+  {n:'Lopend dribbelen',t:45,l:1,d:'Loop door de tuin en dribbel met je sterkste hand. Bal voor je, ogen omhoog.'},
+  {n:'Acht rond je benen',t:45,l:2,d:'Breng de bal in een acht om je benen heen. Begin langzaam.'},
+  {n:'Rondjes om je middel',t:30,l:1,d:'Geef de bal rond je middel van hand naar hand, zonder te stuiteren.'},
+  {n:'Rondjes om je knieën',t:30,l:1,d:'Zet je knieën tegen elkaar en laat de bal er in cirkels omheen gaan.'},
+  {n:'Bal klappen (ball slaps)',t:30,l:1,d:'Sla de bal om en om heen en weer tussen je handen boven je buik, zonder hem te laten vallen.'},
+  {n:'Tussen de benen',t:45,l:2,d:'Stuiter de bal tussen je benen door, van de ene hand naar de andere. Zet één been vooruit.'},
+  {n:'In-en-uit (in-and-out)',t:45,l:2,d:'Doe alsof je naar links gaat, maar trek de bal terug en ga rechts. Gebruik dezelfde hand.'},
+  {n:'Aarzeling (hesitation)',t:45,l:2,d:'Dribbel, stop kort alsof je schiet en ga dan door. Zo verwar je je tegenstander.'},
+  {n:'Terugtrekken (snatchback)',t:45,l:2,d:'Dribbel naar voren, trek de bal ineens terug naar je lichaam en ga weer vooruit.'},
+  {n:'Dubbele kruisdribbel',t:45,l:3,d:'Doe twee keer snel achter elkaar een kruisdribbel (links-rechts-links).'},
+  {n:'Achter de rug',t:45,l:3,d:'Breng de bal achter je rug langs naar je andere hand. Begin op de plek.'},
+  {n:'Draaibeweging (spin move)',t:45,l:3,d:'Draai om je eigen as terwijl je de bal beschermt met je lichaam. Eerst langzaam.'},
+  {n:'Spinnendribbel',t:45,l:3,d:'Laat de bal snel tussen je benen heen en weer gaan met voor-achter wisselende handen.'},
+  {n:'Lopend tussen de benen',t:45,l:3,d:'Dribbel lopend en steek bij elke stap de bal tussen je benen door.'},
+  {n:'Snelheidsdribbel',t:30,l:2,d:'Dribbel zo snel je kunt in een rechte lijn en keer dan om.'},
+  {n:'Dribbelen met blik omhoog',t:45,l:2,d:'Hou je ogen omhoog en probeer het aantal vingers te raden dat een ander omhoog houdt (of tel in je hoofd).'},
+  {n:'Dribbelen met twee ballen',t:45,l:3,d:'Alleen als je twee ballen hebt: dribbel ze tegelijk, links en rechts.'},
+  {n:"Rondjes om je hoofd",t:30,l:1,d:"Geef de bal om je hoofd heen. Houd je hoofd stil en je ellebogen omhoog."},
+  {n:"Vingertop dribbel",t:30,l:1,d:"Stuiter de bal heel snel en laag met alleen je vingertoppen."},
+  {n:"Zigzag dribbel (slalom)",t:45,l:2,d:"Dribbel in een zigzag door de tuin en maak bij elke bocht een kruisdribbel. Zet eventueel potten neer."},
+  {n:"Lage dribbel (kruip)",t:45,l:2,d:"Buig diep door je knieën en dribbel zo laag mogelijk, onder knieënhoogte."},
+  {n:"Draaien op je voet (pivot)",t:45,l:2,d:"Houd één voet vast op de grond en draai met de andere voet om je heen. Bescherm de bal met je lichaam."},
+  {n:"Achter de rug lopend",t:45,l:3,d:"Dribbel lopend en breng bij elke paar stappen de bal achter je rug naar je andere hand."},
+  {n:"Dubbel tussen de benen",t:45,l:3,d:"Haal de bal twee keer snel achter elkaar door je benen, daarna weer terug."},
+  {n:"Snelle acht",t:45,l:3,d:"Maak de acht om je benen zo snel als je kunt, zonder de bal te laten vallen."},
+  {n:"Kruis en tussen de benen (combo)",t:45,l:3,d:"Doe een kruisdribbel en haal de bal daarna meteen tussen je benen door naar je andere hand."},
+  {n:"Dribbel met hoge knieën",t:45,l:2,d:"Til bij elke stap je knie hoog op terwijl je de bal dribbelt."},
+  {n:"Dribbel met snelle voeten",t:45,l:2,d:"Sta laag, trippel snel met je voeten en dribbel de bal tegelijk."}]},
+ {id:'schiet',name:'Schieten',drills:[
+  {n:'Schietvorm zonder basket',t:45,l:1,d:'Gooi de bal recht omhoog met één hand onder de bal, de andere aan de zijkant. Elleboog onder de bal.'},
+  {n:'Dichtbij schieten',t:60,l:1,d:'Sta dicht bij de basket en schiet. Zwaai door met je pols (goudvisje-beweging). Tel je raak-worpen.'},
+  {n:'Vrije worpen',t:60,l:1,d:'Zelfde plek, zelfde ritme. Haal diep adem en schiet 10 keer. Tel je score.'},
+  {n:'Layup rechts',t:60,l:2,d:'Loop aan van rechts. Stap rechts, links, spring op je linkerbeen en leg de bal tegen het bord.'},
+  {n:'Layup links',t:60,l:2,d:'Zelfde, maar van links. Stap links, rechts, spring op je rechterbeen.'},
+  {n:'Bord gebruiken (bank shot)',t:60,l:2,d:'Schiet schuin vanaf de zijkant tegen het bord zodat de bal erin valt.'},
+  {n:'Stoppen en schieten',t:60,l:3,d:'Dribbel twee stappen, stop met beide voeten en schiet meteen.'},
+  {n:'Schieten na dribbel',t:60,l:3,d:'Dribbel, kom tot stilstand en schiet. Hou je balans.'},
+  {n:"Hoge boog schieten",t:60,l:2,d:"Schiet de bal met een hoge boog, hoger dan de rand. Een hogere boog valt vaker erin."},
+  {n:"Euro step layup",t:60,l:3,d:"Zet een grote zijwaartse stap, dan een tweede stap naar de andere kant en leg de bal in."},
+  {n:"Rebound (terugpakken)",t:30,l:1,d:"Spring omhoog met je armen hoog en pak de bal uit de lucht. Land met gebogen knieën."}]},
+ {id:'pas',name:'Passen',drills:[
+  {n:'Borstpas tegen muur',t:60,l:1,d:'Duw de bal met twee handen van je borst tegen de muur en vang hem terug.'},
+  {n:'Stuiterpas tegen muur',t:60,l:1,d:'Gooi de bal zo dat hij eerst de grond raakt en dan de muur. Vang met twee handen.'},
+  {n:'Gooien en vangen',t:45,l:1,d:'Gooi de bal hoog omhoog en vang hem met twee handen boven je hoofd.'},
+  {n:'Pas boven het hoofd',t:45,l:2,d:'Gooi de bal met beide handen boven je hoofd tegen de muur.'},
+  {n:'Pas met één hand',t:45,l:3,d:'Gooi de bal met één hand, zoals bij een honkbalworp, tegen de muur en vang hem.'},
+  {n:"Lange pas",t:45,l:3,d:"Gooi de bal met één of twee handen ver naar een maatje of een doel. Draai je heup mee."}]},
+ {id:'verd',name:'Verdedigen',drills:[
+  {n:'Verdedigingshouding',t:30,l:1,d:'Knieën gebogen, billen laag, armen wijd. Houd dit zo lang mogelijk vast.'},
+  {n:'Zijwaarts schuiven',t:30,l:1,d:'Schuif zijwaarts heen en weer zonder je voeten te kruisen. Blijf laag.'},
+  {n:'Snelle voetjes',t:30,l:1,d:'Sta laag en trippel zo snel mogelijk op de plek.'},
+  {n:'Achteruit rennen',t:30,l:2,d:'Ren achteruit en blijf in je verdedigingshouding. Kijk over je schouder.'},
+  {n:'Naar voren en terug (close-out)',t:30,l:2,d:'Sprint vooruit, stop kort in verdedigingshouding en schuif dan zijwaarts.'},
+  {n:"Handen omhoog (contest)",t:30,l:1,d:"Blijf laag staan en steek je handen omhoog alsof je een schot blokkeert. Spring niet te vroeg."},
+  {n:"Sprinten op de plek",t:30,l:2,d:"Ren zo snel je kunt op de plek met korte stapjes en armen mee."}]},
+ {id:'kracht',name:'Kracht & conditie',drills:[
+  {n:"Plank",t:30,l:2,d:"Lig op je onderarmen, rug en benen in één rechte lijn. Billen niet omhoog of omlaag."},
+  {n:"Mountain climbers",t:30,l:2,d:"Sta in plank-houding en trek om en om je knieën naar je borst. Rustig tempo."},
+  {n:"Spronghurken",t:30,l:3,d:"Doe een squat en spring dan zo hoog je kunt. Land zacht met gebogen knieën."},
+  {n:"Op je tenen staan (kuiten)",t:30,l:1,d:"Ga op je tenen staan en zak rustig terug. Dat maakt je kuiten sterk voor het springen."},
+  {n:"Balans op één been",t:30,l:1,d:"Sta op één been en houd je evenwicht. Wissel na de helft."}]}
+];
+var KEY="bb-training2";
+var LV=["","makkelijk","gemiddeld","moeilijk"];
+var sel={},open={},stats={sessions:0,last:""};
+CATS.forEach(function(c){c.drills.forEach(function(d,i){sel[c.id+":"+i]=(d.l===1&&(c.id==="warm"||c.id==="drib"||c.id==="schiet"))})});
+var q=[],idx=0,left=0,tm=null,paused=false;
+function $(i){return document.getElementById(i)}
+function ld(){try{var a=JSON.parse(localStorage.getItem(KEY));if(a){if(a.sel)Object.assign(sel,a.sel);if(a.stats)stats=a.stats}}catch(e){}}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify({sel:sel,stats:stats}))}catch(e){}}
+function cnt(c){var n=0;c.drills.forEach(function(d,i){if(sel[c.id+":"+i])n++});return n}
+function drawMenu(){
+  drawPlan();
+  var h="",tot=0,num=0;
+  CATS.forEach(function(c){
+    var n=cnt(c);
+    c.drills.forEach(function(d,i){if(sel[c.id+":"+i]){tot+=d.t+REST;num++}});
+    h+='<div class="grp"><button class="hd'+(n?' on':'')+'" data-h="'+c.id+'"><span><b>'+c.name+'</b><small>'+n+' van '+c.drills.length+' gekozen</small></span><span class="ar">'+(open[c.id]?'▲':'▼')+'</span></button>';
+    if(open[c.id]){
+      h+='<div class="lst"><div class="tools"><button data-all="'+c.id+'">Alles</button><button data-none="'+c.id+'">Niets</button></div>';
+      c.drills.forEach(function(d,i){
+        var on=sel[c.id+":"+i];
+        h+='<button class="dr'+(on?' on':'')+'" data-d="'+c.id+':'+i+'"><span class="box">'+(on?'✓':'')+'</span><span>'+d.n+'</span><span class="lv">'+LV[d.l]+'</span></button>';
+      });
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  $("cats").innerHTML=h;
+  document.querySelectorAll("[data-h]").forEach(function(b){b.onclick=function(){open[b.dataset.h]=!open[b.dataset.h];drawMenu()}});
+  document.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){sel[b.dataset.d]=!sel[b.dataset.d];sv();drawMenu()}});
+  document.querySelectorAll("[data-all]").forEach(function(b){b.onclick=function(){var c=CATS.filter(function(x){return x.id===b.dataset.all})[0];c.drills.forEach(function(d,i){sel[c.id+":"+i]=true});sv();drawMenu()}});
+  document.querySelectorAll("[data-none]").forEach(function(b){b.onclick=function(){var c=CATS.filter(function(x){return x.id===b.dataset.none})[0];c.drills.forEach(function(d,i){sel[c.id+":"+i]=false});sv();drawMenu()}});
+  $("startBtn").disabled=!num;
+  $("startBtn").textContent="Start training ("+num+" oefeningen, "+Math.round(tot/60)+" min)";
+  $("stat").textContent=stats.sessions?("Trainingen gedaan: "+stats.sessions+(stats.last?" · laatste: "+stats.last:"")):"";
+}
+
+/* ===== Weekschema voor beginners ===== */
+var DAGEN=["Zondag","Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag"];
+var SCHEMA=[
+ {dag:1,naam:"Dribbelen (basis)",c:{warm:1,drib:1}},
+ {dag:2,naam:"Schieten (basis)",c:{warm:1,schiet:2}},
+ {dag:3,naam:"Rustdag",rust:true},
+ {dag:4,naam:"Passen en verdedigen",c:{warm:1,pas:2,verd:2}},
+ {dag:5,naam:"Dribbelen en schieten",c:{warm:1,drib:2,schiet:1}},
+ {dag:6,naam:"Mix met kracht",c:{warm:1,drib:1,schiet:1,pas:1,verd:1,kracht:2}},
+ {dag:0,naam:"Rustdag",rust:true}
+];
+var planOpen=false;
+function planMin(p){
+  var t=0;
+  CATS.forEach(function(c){var mx=p.c[c.id];if(mx===undefined)return;c.drills.forEach(function(d){if(d.l<=mx)t+=d.t+REST})});
+  return Math.round(t/60);
+}
+function startPlan(p){
+  CATS.forEach(function(c){c.drills.forEach(function(d,i){sel[c.id+":"+i]=(p.c[c.id]!==undefined&&d.l<=p.c[c.id])})});
+  sv();drawMenu();start();
+}
+function drawPlan(){
+  var nu=new Date().getDay(),vandaag=SCHEMA.filter(function(x){return x.dag===nu})[0];
+  var h='<div class="plan"><h2>Weekschema voor beginners</h2><div class="today"><span><b>Vandaag ('+DAGEN[nu]+'): '+vandaag.naam+'</b><small>'+(vandaag.rust?'Even rust, je spieren worden sterker.':'Ongeveer '+planMin(vandaag)+' minuten')+'</small></span>'+(vandaag.rust?'':'<button id="planToday">Start</button>')+'</div>';
+  h+='<button class="link" id="planToggle">'+(planOpen?'Verberg het hele schema':'Bekijk het hele schema')+'</button>';
+  if(planOpen){
+    SCHEMA.forEach(function(x,i){
+      h+='<div class="day'+(x.dag===nu?' now':'')+'"><span><b>'+DAGEN[x.dag]+'</b><small>'+x.naam+(x.rust?'':' · '+planMin(x)+' min')+'</small></span>'+(x.rust?'<span class="rest">rust</span>':'<button data-p="'+i+'">Start</button>')+'</div>';
+    });
+  }
+  h+='</div>';
+  $("plan").innerHTML=h;
+  var tb=$("planToday");if(tb)tb.onclick=function(){startPlan(vandaag)};
+  $("planToggle").onclick=function(){planOpen=!planOpen;drawPlan()};
+  document.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){startPlan(SCHEMA[+b.dataset.p])}});
+}
+
+function start(){
+  q=[];
+  CATS.forEach(function(c){c.drills.forEach(function(d,i){if(sel[c.id+":"+i])q.push({cat:c.name,n:d.n,d:d.d,t:d.t})})});
+  idx=0;paused=false;
+  $("menu").classList.add("hidden");$("end").classList.add("hidden");$("run").classList.remove("hidden");
+  show(false);
+}
+
+/* ===== Figuur-animaties ===== */
+var BASE={head:[100,38],neck:[100,56],hip:[100,108],lE:[82,82],lH:[78,105],rE:[118,82],rH:[122,105],lK:[92,142],lF:[88,178],rK:[108,142],rF:[112,178],ball:[160,186]};
+function P(o){var r={};for(var k in BASE)r[k]=BASE[k].slice();for(var k2 in o)r[k2]=o[k2];return r}
+function MIR(p){var m={head:"head",neck:"neck",hip:"hip",lE:"rE",rE:"lE",lH:"rH",rH:"lH",lK:"rK",rK:"lK",lF:"rF",rF:"lF",ball:"ball"},r={};for(var k in p)r[m[k]]=[200-p[k][0],p[k][1]];return r}
+function SH(p,dx){var r={};for(var k in p)r[k]=[p[k][0]+dx,p[k][1]];return r}
+var KNEES={hip:[100,114],lK:[88,144],rK:[112,144]};
+var STANCE={head:[100,57],neck:[100,75],hip:[100,125],lK:[80,148],rK:[120,148],lF:[75,178],rF:[125,178],lE:[72,90],lH:[55,78],rE:[128,90],rH:[145,78]};
+var STANCE2=P(Object.assign({},STANCE,{lH:[55,66],rH:[145,66]}));
+var dribRA=P(Object.assign({rE:[122,86],rH:[130,112],ball:[132,168]},KNEES));
+var dribRB=P(Object.assign({rE:[122,84],rH:[130,100],ball:[132,128]},KNEES));
+var poundA=P(Object.assign({rE:[124,76],rH:[130,98],ball:[132,170]},KNEES));
+var poundB=P(Object.assign({rE:[124,70],rH:[130,82],ball:[132,108]},KNEES));
+var LEGSW={lF:[78,178],rF:[122,178],lK:[84,142],rK:[116,142],hip:[100,112]};
+var FAM={
+ dribR:[dribRA,dribRB,500],
+ dribL:[MIR(dribRA),MIR(dribRB),500],
+ pound:[poundA,poundB,380],
+ cross:[P(Object.assign({rE:[120,86],rH:[128,112],ball:[132,168]},KNEES)),P(Object.assign({lE:[80,86],lH:[72,112],rE:[118,85],rH:[120,108],ball:[68,168]},KNEES)),700],
+ legs:[P(Object.assign({},LEGSW,{rE:[116,100],rH:[112,135],lE:[84,100],lH:[86,132],ball:[106,168]})),P(Object.assign({},LEGSW,{rE:[116,100],rH:[112,135],lE:[84,100],lH:[86,132],ball:[94,168]})),600],
+ behind:[P(Object.assign({rE:[122,84],rH:[128,112],ball:[130,112]},KNEES)),P(Object.assign({lE:[88,84],lH:[80,112],ball:[70,112]},KNEES)),800],
+ waist:[P({rE:[122,84],rH:[128,106],ball:[132,106]}),P({lE:[78,84],lH:[72,106],ball:[68,106]}),700],
+ spin:[P({head:[104,38],neck:[102,56],hip:[104,110],rE:[120,90],rH:[124,120],ball:[128,150],lF:[80,178],rF:[124,178]}),P({head:[96,38],neck:[98,56],hip:[96,110],lE:[80,90],lH:[76,120],ball:[72,150],lF:[76,178],rF:[120,178]}),800],
+ walk:[P(Object.assign({},dribRA,{lF:[78,178],rF:[122,178],lK:[90,142],rK:[114,142]})),P(Object.assign({},dribRB,{lF:[96,172],rF:[104,178],lK:[96,142],rK:[100,142]})),380],
+ shootForm:[P({ball:[104,78],lE:[88,84],lH:[96,76],rE:[116,84],rH:[110,78]}),P({head:[100,38],ball:[102,16],lE:[90,52],lH:[96,28],rE:[112,50],rH:[106,26]}),900],
+ shootFull:[P(Object.assign({},KNEES,{ball:[104,86],lE:[88,90],lH:[96,84],rE:[116,90],rH:[110,84]})),P({ball:[102,16],lE:[90,52],lH:[96,28],rE:[112,50],rH:[106,26]}),1000],
+ layup:[P({lF:[78,178],rF:[122,178],lK:[90,142],rK:[114,142],ball:[118,84],rH:[118,86],rE:[114,86]}),P({head:[100,30],neck:[100,48],hip:[100,96],rK:[122,112],rF:[112,138],lK:[94,126],lF:[94,152],ball:[120,22],rH:[118,24],rE:[114,48],lE:[96,60],lH:[104,50]}),900],
+ chest:[P({ball:[100,92],lH:[92,92],lE:[84,86],rH:[108,92],rE:[116,86]}),P({ball:[152,86],lE:[118,84],lH:[142,86],rE:[122,84],rH:[142,86]}),800],
+ overhead:[P({ball:[100,20],lE:[84,50],lH:[92,26],rE:[116,50],rH:[108,26]}),P({ball:[152,62],lE:[120,70],lH:[142,62],rE:[122,70],rH:[142,62]}),800],
+ toss:[P({ball:[100,16],lE:[84,50],lH:[92,24],rE:[116,50],rH:[108,24]}),P({ball:[100,94],lE:[84,80],lH:[92,94],rE:[116,80],rH:[108,94]}),1000],
+ jj:[P({lF:[96,178],rF:[104,178],lK:[96,142],rK:[104,142]}),P({lE:[70,60],lH:[58,36],rE:[130,60],rH:[142,36],lF:[70,178],rF:[130,178],lK:[84,142],rK:[116,142]}),600],
+ highknee:[P({rK:[120,114],rF:[114,140],lE:[82,86],lH:[88,70],rE:[118,86],rH:[112,70]}),P({lK:[80,114],lF:[86,140],lE:[82,86],lH:[88,70],rE:[118,86],rH:[112,70]}),400],
+ squat:[P({}),P({head:[100,72],neck:[100,92],hip:[100,140],lK:[76,142],rK:[124,142],lF:[84,178],rF:[116,178],lE:[84,106],lH:[74,92],rE:[116,106],rH:[126,92]}),1200],
+ lunge:[P({}),P({head:[100,52],neck:[100,70],hip:[100,124],lF:[68,178],lK:[84,148],rF:[134,178],rK:[130,144],lE:[88,96],lH:[90,116],rE:[112,96],rH:[110,116]}),1200],
+ armc:[P({lE:[84,40],lH:[86,16],rE:[116,40],rH:[114,16]}),P({lE:[72,58],lH:[48,58],rE:[128,58],rH:[152,58]}),900],
+ stance:[P(STANCE),STANCE2,700],
+ slide:[SH(P(STANCE),-18),SH(P(STANCE),18),700],
+ feet:[P(Object.assign({},STANCE,{lF:[75,178],rF:[125,170]})),P(Object.assign({},STANCE,{lF:[75,170],rF:[125,178]})),220]
+};
+var WIDE={hip:[100,118],lK:[82,148],rK:[118,148],lF:[76,178],rF:[124,178]};
+var LEGZ={hip:[100,116],lK:[93,146],rK:[107,146],lF:[92,178],rF:[108,178]};
+FAM.between=[P(Object.assign({},LEGZ,{lE:[88,104],lH:[92,128],rE:[114,104],rH:[108,138],ball:[106,140]})),P(Object.assign({},LEGZ,{lE:[86,104],lH:[92,138],rE:[112,104],rH:[108,128],ball:[94,140]})),1000];
+FAM.spider=[P(Object.assign({},LEGZ,{lE:[88,104],lH:[92,132],rE:[114,104],rH:[108,150],ball:[106,152]})),P(Object.assign({},LEGZ,{lE:[86,104],lH:[92,150],rE:[112,104],rH:[108,132],ball:[94,152]})),380];
+FAM.between[5]=FAM.spider[5]=null;
+var FAMZ={between:{lK:-10,lF:-20,rK:10,rF:20,rH:16,rE:8,lH:-16,lE:-8},spider:{lK:-10,lF:-20,rK:10,rF:20,rH:16,rE:8,lH:-16,lE:-8}};
+FAM.fig8=[P(Object.assign({},WIDE,{lE:[84,100],lH:[84,128],rE:[116,100],rH:[116,128]})),P(Object.assign({},WIDE,{lE:[84,100],lH:[84,128],rE:[116,100],rH:[116,128]})),1500];
+FAM.knees=[P(Object.assign({},WIDE,{hip:[100,114],lK:[90,146],rK:[110,146],lF:[92,178],rF:[108,178],lE:[84,100],lH:[84,130],rE:[116,100],rH:[116,130]})),P(Object.assign({},WIDE,{hip:[100,114],lK:[90,146],rK:[110,146],lF:[92,178],rF:[108,178],lE:[84,100],lH:[84,130],rE:[116,100],rH:[116,130]})),1400];
+FAM.layupL=[MIR(FAM.layup[0]),MIR(FAM.layup[1]),FAM.layup[2]];
+FAM.dcross=[FAM.cross[0],FAM.cross[1],450];
+FAM.inout=[P(Object.assign({head:[92,38],neck:[95,56],lE:[80,86],lH:[76,108],rE:[120,86],rH:[134,112],ball:[134,168]},KNEES)),P(Object.assign({head:[108,38],neck:[105,56],lE:[84,86],lH:[82,108],rE:[116,86],rH:[114,112],ball:[112,168]},KNEES)),800];
+FAM.hesi=[dribRA,dribRB,950];
+FAM.snatch=[P(Object.assign({head:[108,38],neck:[105,56],rE:[130,90],rH:[148,122],ball:[152,168]},KNEES)),P(Object.assign({head:[94,38],neck:[97,56],rE:[116,90],rH:[116,122],ball:[118,160]},KNEES)),850];
+
+var SPOSE={hip:[100,122],lK:[84,146],rK:[116,146],lF:[78,178],rF:[122,178],neck:[100,80],head:[100,62]};
+FAM.head=[P({lE:[84,60],lH:[86,34],rE:[116,60],rH:[114,34],ball:[100,38]}),P({lE:[84,60],lH:[86,34],rE:[116,60],rH:[114,34],ball:[100,38]}),1600];
+FAM.fingertip=[P(Object.assign({rE:[122,96],rH:[130,126],ball:[132,160]},KNEES)),P(Object.assign({rE:[122,94],rH:[130,124],ball:[132,138]},KNEES)),300];
+FAM.zigzag=[SH(FAM.cross[0],-14),SH(FAM.cross[1],14),800];
+FAM.low=[P(Object.assign({head:[100,68],neck:[100,88],hip:[100,128],lK:[78,150],rK:[122,150],lF:[80,178],rF:[120,178],lE:[84,106],lH:[78,130],rE:[124,104],rH:[134,140],ball:[134,168]})),P(Object.assign({head:[100,68],neck:[100,88],hip:[100,128],lK:[78,150],rK:[122,150],lF:[80,178],rF:[120,178],lE:[84,106],lH:[78,130],rE:[124,102],rH:[134,134],ball:[134,150]})),340];
+FAM.pivot=[P(Object.assign({},SPOSE,{head:[106,62],neck:[104,80],rE:[124,98],rH:[122,108],lE:[84,98],lH:[88,108],ball:[118,108]})),P(Object.assign({},SPOSE,{head:[94,62],neck:[96,80],rE:[116,98],rH:[112,108],lE:[76,98],lH:[78,108],ball:[82,108]})),1200];
+FAM.shootArc=[P(Object.assign({},KNEES,{ball:[104,86],lE:[88,90],lH:[96,84],rE:[116,90],rH:[110,84]})),P({head:[100,30],neck:[100,48],hip:[100,100],lF:[90,172],rF:[110,172],lK:[93,136],rK:[107,136],ball:[102,14],lE:[90,46],lH:[96,24],rE:[112,44],rH:[106,22]}),1100];
+FAM.euro=[P({head:[90,40],neck:[93,58],hip:[96,112],lF:[62,178],lK:[78,146],rF:[100,178],rK:[104,144],ball:[112,96],rH:[112,98],rE:[112,86],lH:[100,100],lE:[92,86]}),P({head:[112,34],neck:[110,52],hip:[110,106],lF:[100,178],lK:[106,142],rF:[140,172],rK:[126,138],ball:[132,22],rH:[132,26],rE:[124,56],lE:[112,70],lH:[116,66]}),1000];
+FAM.rebound=[P({head:[100,68],neck:[100,88],hip:[100,128],lK:[80,150],rK:[120,150],lF:[84,178],rF:[116,178],lE:[84,106],lH:[78,86],rE:[116,106],rH:[122,86],ball:[140,52]}),P({head:[100,32],neck:[100,50],hip:[100,100],lK:[92,128],rK:[108,128],lF:[92,154],rF:[108,154],lE:[86,30],lH:[88,8],rE:[114,30],rH:[112,8],ball:[100,12]}),1000];
+FAM.longpass=[P({head:[96,38],neck:[96,56],ball:[86,64],lE:[84,74],lH:[88,66],rE:[106,78],rH:[96,68]}),P({head:[104,38],neck:[104,56],ball:[156,70],lE:[126,74],lH:[148,72],rE:[128,76],rH:[148,72]}),900];
+FAM.hands=[P(Object.assign({},STANCE,{lE:[74,100],lH:[60,118],rE:[126,100],rH:[140,118]})),P(Object.assign({},STANCE,{lE:[78,62],lH:[72,32],rE:[122,62],rH:[128,32]})),800];
+FAM.plank=[P({head:[100,132],neck:[100,138],hip:[100,150],lE:[90,170],lH:[92,176],rE:[110,170],rH:[108,176],lK:[94,160],rK:[106,160],lF:[94,176],rF:[106,176],ball:[170,186]}),P({head:[100,130],neck:[100,136],hip:[100,146],lE:[90,170],lH:[92,176],rE:[110,170],rH:[108,176],lK:[94,158],rK:[106,158],lF:[94,176],rF:[106,176],ball:[170,186]}),1600];
+FAM.climb=[P({head:[100,132],neck:[100,138],hip:[100,148],lE:[90,162],lH:[92,176],rE:[110,162],rH:[108,176],lK:[94,150],rK:[106,160],lF:[94,170],rF:[106,176],ball:[170,186]}),P({head:[100,132],neck:[100,138],hip:[100,148],lE:[90,162],lH:[92,176],rE:[110,162],rH:[108,176],lK:[94,160],rK:[106,150],lF:[94,176],rF:[106,170],ball:[170,186]}),900];
+FAM.jsquat=[FAM.squat[1],P({head:[100,22],neck:[100,40],hip:[100,92],lK:[96,122],lF:[96,148],rK:[104,122],rF:[104,148],lE:[84,64],lH:[78,86],rE:[116,64],rH:[122,86]}),1000];
+FAM.calf=[P({}),P({head:[100,30],neck:[100,48],hip:[100,100],lK:[92,136],lF:[90,172],rK:[108,136],rF:[110,172],lE:[82,74],lH:[78,97],rE:[118,74],rH:[122,97]}),1200];
+FAM.balance=[P({neck:[98,56],head:[98,38],rK:[118,124],rF:[112,150],lE:[70,86],lH:[50,92],rE:[130,86],rH:[150,92]}),P({neck:[102,56],head:[102,38],rK:[118,122],rF:[112,148],lE:[72,84],lH:[52,90],rE:[128,84],rH:[148,90]}),1500];
+FAM.sprintspot=[FAM.highknee[0],FAM.highknee[1],260];
+var PLZ={ball:-130,head:60,neck:46,hip:-20,lE:42,rE:42,lH:20,rH:20,lK:-46,rK:-46,lF:-72,rF:-72};
+var CLZ_A=Object.assign({},PLZ,{lK:-12,lF:-26,rK:-46,rF:-72}),CLZ_B=Object.assign({},PLZ,{lK:-46,lF:-72,rK:-12,rF:-26});
+var MOT={walkbehind:[6,10,6,12],between2:[3,0,0,0],fig8fast:[4,6,0,0],crossbetween:[3,0,0,0],kneedrib:[5,5,6,0],feetdrib:[3,3,3,5],head:[3,0,0,0],fingertip:[3,2,2,0],zigzag:[8,12,8,6],low:[3,3,3,0],pivot:[3,6,2,0],shootArc:[3,4,2,0],euro:[0,4,0,0],rebound:[0,0,0,0],longpass:[3,5,0,0],hands:[4,0,0,4],plank:[0,0,0,0],climb:[0,0,0,0],jsquat:[0,0,0,0],calf:[0,2,0,0],balance:[0,4,0,0],sprintspot:[3,4,6,0],between:[3,0,0,0],spider:[2,0,0,0],fig8:[4,6,0,0],knees:[4,4,0,0],dcross:[8,12,8,5],inout:[8,10,6,0],hesi:[15,12,8,0],snatch:[7,12,6,0],dribR:[9,7,9,0],dribL:[9,7,9,0],pound:[13,8,10,0],cross:[8,12,8,5],legs:[7,9,6,6],behind:[7,12,6,4],waist:[6,10,8,0],spin:[6,10,6,8],walk:[7,6,12,16],shootForm:[3,4,2,0],shootFull:[3,5,2,0],layup:[0,3,0,0],layupL:[0,3,0,0],chest:[5,7,3,0],overhead:[5,7,3,0],toss:[6,5,3,0],jj:[0,0,0,0],highknee:[3,3,6,0],squat:[0,3,0,0],lunge:[0,4,0,0],armc:[3,4,0,0],stance:[6,6,5,6],slide:[6,4,5,8],feet:[3,2,6,6]};
+for(var fk in FAM){FAM[fk][3]=MOT[fk]||null}
+var FAMX={
+ head:{k:"c",cx:26,cy:38,ry:4,hd:0,ed:26,bzp:function(ph){return 14*Math.cos(ph*6.2832)}},fingertip:{k:"b",h:"rH",e:"rE",top:138,push:148,floor:168},zigzag:{k:"a",arc:30},low:{k:"b",h:"rH",e:"rE",top:150,push:157,floor:168},pivot:{k:"a",arc:0},
+ between:{k:"a",arc:-12,bz:function(t){return 16-32*t}},spider:{k:"a",arc:0,bz:function(t){return 14-28*t}},fig8:{k:"f8"},knees:{k:"c",cx:22,cy:140,ry:8},dcross:{k:"a",arc:28},inout:{k:"a",arc:18},hesi:{k:"b",h:"rH",e:"rE",top:128,push:146,floor:168},snatch:{k:"a",arc:14},
+ dribR:{k:"b",h:"rH",e:"rE",top:128,push:146,floor:168},
+ dribL:{k:"b",h:"lH",e:"lE",top:128,push:146,floor:168},
+ pound:{k:"b",h:"rH",e:"rE",top:108,push:128,floor:170},
+ walk:{k:"b",h:"rH",e:"rE",top:128,push:146,floor:168},
+ cross:{k:"a",arc:34},legs:{k:"a",arc:20},spin:{k:"a",arc:22},behind:{k:"a",arc:8},waist:{k:"a",arc:6}
+};
+
+FAM.walkbehind=[P(Object.assign({},FAM.behind[0],{lF:[78,178],rF:[122,178],lK:[90,142],rK:[114,142]})),P(Object.assign({},FAM.behind[1],{lF:[96,172],rF:[104,178],lK:[96,142],rK:[100,142]})),900];
+FAM.between2=[FAM.between[0],FAM.between[1],620];
+FAM.fig8fast=[FAM.fig8[0],FAM.fig8[1],800];
+FAM.crossbetween=[P(Object.assign({},LEGZ,{lE:[84,104],lH:[78,128],rE:[116,104],rH:[126,138],ball:[130,160]})),P(Object.assign({},LEGZ,{lE:[84,104],lH:[74,138],rE:[116,104],rH:[122,128],ball:[70,160]})),1000];
+FAM.kneedrib=[P(Object.assign({},dribRA,{rK:[120,114],rF:[114,140]})),P(Object.assign({},dribRB,{lK:[80,114],lF:[86,140]})),700];
+FAM.feetdrib=[P(Object.assign({},STANCE,{lF:[75,178],rF:[125,170],rE:[126,100],rH:[134,126],ball:[134,160]})),P(Object.assign({},STANCE,{lF:[75,170],rF:[125,178],rE:[126,98],rH:[134,124],ball:[134,140]})),400];
+FAMX.walkbehind=FAMX.behind;FAMX.between2=FAMX.between;FAMX.fig8fast=FAMX.fig8;
+FAMX.crossbetween={k:"a",arc:14,bz:function(t){return 10-20*Math.sin(Math.PI*t)}};
+FAMX.kneedrib={k:"b",h:"rH",e:"rE",top:128,push:146,floor:168};
+FAMX.feetdrib={k:"b",h:"rH",e:"rE",top:140,push:150,floor:168};
+FAMZ.between2=FAMZ.between;FAMZ.crossbetween=FAMZ.between;
+["walkbehind","between2","fig8fast","crossbetween","kneedrib","feetdrib"].forEach(function(k){FAM[k][3]=MOT[k]});
+for(var fx in FAMX){FAM[fx][4]=FAMX[fx]}
+for(var fz in FAMZ){FAM[fz][5]=FAMZ[fz]}
+FAM.plank[5]=PLZ;FAM.climb[5]={A:CLZ_A,B:CLZ_B};
+var RULES=[[/Achter de rug lopend/,"walkbehind"],[/Dubbel tussen/,"between2"],[/Snelle acht/,"fig8fast"],[/Kruis en tussen/,"crossbetween"],[/Dribbel met hoge knie/,"kneedrib"],[/Dribbel met snelle voeten/,"feetdrib"],[/Rondjes om je hoofd/,"head"],[/Vingertop/,"fingertip"],[/Zigzag/,"zigzag"],[/Lage dribbel/,"low"],[/pivot/,"pivot"],[/Hoge boog/,"shootArc"],[/Euro step/,"euro"],[/Rebound/,"rebound"],[/Lange pas/,"longpass"],[/Handen omhoog/,"hands"],[/Sprinten op de plek/,"sprintspot"],[/Plank/,"plank"],[/Mountain/,"climb"],[/Spronghurken/,"jsquat"],[/tenen staan/,"calf"],[/Balans/,"balance"],[/Rechterhand/,"dribR"],[/Linkerhand/,"dribL"],[/Pound|Hoog en laag/,"pound"],[/Lopend|Snelheid/,"walk"],[/Acht rond/,"fig8"],[/Spinnen/,"spider"],[/Tussen de benen/,"between"],[/Rondjes om je knie/,"knees"],[/Rondjes om je middel|klappen/,"waist"],[/Dubbele/,"dcross"],[/In-en-uit/,"inout"],[/Aarzeling/,"hesi"],[/Terugtrekken/,"snatch"],[/[Kk]ruis/,"cross"],[/Achter de rug/,"behind"],[/spin move/,"spin"],[/blik|twee ballen/,"dribR"],
+[/Jumping|Touwtje/,"jj"],[/Hoge knie|Hielen/,"highknee"],[/Squats/,"squat"],[/Lunges/,"lunge"],[/Armen draaien|Pols/,"armc"],
+[/Schietvorm/,"shootForm"],[/Layup links/,"layupL"],[/Layup/,"layup"],[/Dichtbij|Vrije|Bord|Stoppen|Schieten na/,"shootFull"],
+[/Borstpas|Stuiterpas|één hand/,"chest"],[/boven het hoofd/,"overhead"],[/Gooien/,"toss"],
+[/houding/,"stance"],[/Zijwaarts|Achteruit|close-out/,"slide"],[/Snelle/,"feet"]];
+function famKeyFor(n){for(var i=0;i<RULES.length;i++)if(RULES[i][0].test(n))return RULES[i][1];return "stance"}
+function famFor(n){for(var i=0;i<RULES.length;i++)if(RULES[i][0].test(n))return FAM[RULES[i][1]];return FAM.stance}
+var figPhi=0,wasImp=false,soundOn=false,actx=null;
+function thud(){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime;
+    o.type="sine";o.frequency.setValueAtTime(190,n);o.frequency.exponentialRampToValueAtTime(55,n+0.09);
+    g.gain.setValueAtTime(0.35,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.11);
+    o.connect(g);g.connect(actx.destination);o.start(n);o.stop(n+0.12);
+  }catch(e){}
+}
+var STEPS={"dribR": [[0.02, "Leg je vingertoppen bovenop de bal, niet je handpalm."], [0.3, "Duw de bal met je pols en vingers naar beneden. Hij valt naar de grond."], [0.5, "De bal raakt de grond naast je voet."], [0.7, "De bal komt omhoog. Houd je hand klaar."], [0.9, "Vang hem op en duw meteen weer. Kijk omhoog, niet naar de bal."]], "dribL": [[0.02, "Leg je vingertoppen van links bovenop de bal."], [0.3, "Duw de bal met je pols naar beneden. Hij valt naar de grond."], [0.5, "De bal raakt de grond naast je voet."], [0.7, "De bal komt omhoog. Houd je hand klaar."], [0.9, "Vang hem op en duw weer. Rustig blijven, links is lastiger."]], "pound": [[0.02, "Pak de bal hoog bij je heup."], [0.3, "Duw de bal zo hard je kunt naar beneden."], [0.5, "De bal raakt de grond."], [0.7, "De bal springt hoog terug."], [0.9, "Vang hem op en duw weer. Houd het ritme."]], "walk": [[0.02, "Houd de bal naast je, voor je lichaam."], [0.3, "Duw de bal schuin naar voren terwijl je stapt."], [0.5, "De bal raakt de grond voor je voet."], [0.7, "Loop naar de bal toe terwijl hij omhoog komt."], [0.9, "Vang hem op en duw weer. Blijf vooruit kijken."]], "hesi": [[0.02, "Dribbel rustig vooruit."], [0.3, "Stop ineens alsof je gaat schieten of passen."], [0.5, "Wacht even, je tegenstander twijfelt."], [0.7, "Ga ineens snel verder."], [0.9, "Vang de bal en dribbel door."]], "cross": [[0, "Begin met de bal bij je rechterhand."], [0.25, "Duw de bal laag en hard schuin naar links, voor je lichaam."], [0.5, "De bal komt in je linkerhand. Kijk omhoog."], [0.75, "Duw de bal terug naar rechts."]], "dcross": [[0, "Begin met de bal bij je rechterhand."], [0.25, "Duw de bal snel naar links."], [0.5, "Pak hem en duw meteen terug naar rechts."], [0.75, "Ga weer naar links. Twee keer snel achter elkaar."]], "between": [[0, "Zet één been voor. De bal zit in je voorste hand."], [0.25, "Duw de bal tussen je benen door."], [0.5, "Pak de bal met je achterste hand."], [0.75, "Duw hem weer terug naar voren, ook tussen je benen door."]], "spider": [[0, "Zet één been voor. Houd de bal laag tussen je benen."], [0.25, "Raak de bal met je voorste hand en duw hem naar achteren."], [0.5, "Raak hem met je achterste hand en duw hem naar voren."], [0.75, "Blijf heen en weer wisselen, steeds sneller."]], "fig8": [[0, "Begin met de bal tussen je benen."], [0.25, "Breng de bal rechts om je been heen."], [0.5, "Haal de bal weer tussen je benen door."], [0.75, "Breng hem links om je andere been. Zo maak je een acht."]], "knees": [[0, "Zet je voeten bij elkaar en buig je knieën."], [0.25, "Geef de bal rechts om je knieën heen."], [0.5, "Pak hem aan de voorkant."], [0.75, "Geef hem links verder en ga rond."]], "waist": [[0, "Houd de bal bij je rechterheup."], [0.25, "Geef hem voor je buik naar links."], [0.5, "Pak hem met je linkerhand."], [0.75, "Geef hem weer terug naar rechts."]], "behind": [[0, "Houd de bal in je rechterhand naast je."], [0.25, "Breng de bal achter je rug."], [0.5, "Pak hem met je linkerhand."], [0.75, "Breng hem weer terug achter je rug."]], "spin": [[0, "Dribbel en bescherm de bal met je lichaam."], [0.25, "Draai op je voet om je as."], [0.5, "De bal blijft aan de andere kant van je lichaam."], [0.75, "Draai terug en ga door."]], "inout": [[0, "Dribbel met rechts. Leun alsof je naar links gaat."], [0.25, "Doe alsof je de bal naar binnen trekt."], [0.5, "Trek hem terug naar buiten."], [0.75, "Ga met dezelfde hand rechts verder."]], "snatch": [[0, "Dribbel naar voren, de bal ver voor je."], [0.25, "Trek de bal snel terug naar je lichaam."], [0.5, "Zet je voeten stevig en blijf laag."], [0.75, "Duw de bal weer vooruit."]], "jj": [[0, "Sta rechtop, voeten bij elkaar."], [0.25, "Spring en zet je benen wijd."], [0.5, "Armen boven je hoofd."], [0.75, "Spring terug naar het begin."]], "highknee": [[0, "Sta rechtop en kijk voor je uit."], [0.25, "Til je rechterknie hoog op."], [0.5, "Zet hem neer en til de linker."], [0.75, "Wissel snel af en beweeg je armen mee."]], "squat": [[0, "Sta met je voeten op heupbreedte."], [0.25, "Zak naar beneden door je knieën."], [0.5, "Zit zo laag als je kan. Rug recht."], [0.75, "Duw jezelf weer omhoog."]], "lunge": [[0, "Sta rechtop."], [0.25, "Zet een grote stap naar voren."], [0.5, "Zak door beide knieën."], [0.75, "Duw terug en wissel van been."]], "armc": [[0, "Armen omhoog."], [0.25, "Draai ze naar voren."], [0.5, "Armen opzij."], [0.75, "Draai ze terug naar boven."]], "shootForm": [[0, "Houd de bal bij je borst, elleboog onder de bal."], [0.25, "Strek je benen en armen."], [0.5, "Duw omhoog en zwaai door met je pols."], [0.75, "Laat je arm even hoog staan."]], "shootFull": [[0, "Buig je knieën en houd de bal bij je borst."], [0.25, "Kijk naar de rand van de basket."], [0.5, "Strek je benen en arm en laat de bal los."], [0.75, "Houd je pols naar voren gebogen."]], "layup": [[0, "Loop aan en pak de bal met twee handen."], [0.25, "Doe je twee stappen."], [0.5, "Spring op met je knie omhoog en leg de bal tegen het bord."], [0.75, "Land met twee voeten."]], "layupL": [[0, "Loop aan van links en pak de bal."], [0.25, "Doe je twee stappen: links, rechts."], [0.5, "Spring op je rechterbeen en leg de bal tegen het bord."], [0.75, "Land met twee voeten."]], "chest": [[0, "Bal bij je borst, ellebogen naar buiten."], [0.25, "Duw de bal naar voren."], [0.5, "Strek je armen, duimen naar beneden."], [0.75, "Pak de bal met twee handen terug."]], "overhead": [[0, "Houd de bal hoog boven je hoofd."], [0.25, "Gooi hem met beide armen naar voren."], [0.5, "Strek je armen helemaal."], [0.75, "Pak de bal weer."]], "toss": [[0, "Gooi de bal recht omhoog."], [0.25, "Kijk naar de bal."], [0.5, "Pak hem met twee handen bij je borst."], [0.75, "Gooi weer omhoog."]], "stance": [[0, "Zet je voeten wijd, knieën gebogen."], [0.25, "Billen laag, rug recht."], [0.5, "Armen wijd, handen open."], [0.75, "Houd dit vast."]], "slide": [[0, "Sta laag in verdedigingshouding."], [0.25, "Schuif je ene voet opzij."], [0.5, "Volg met de andere voet."], [0.75, "Schuif terug zonder je voeten te kruisen."]], "feet": [[0, "Sta laag, op je tenen."], [0.25, "Trippel snel op de plek."], [0.5, "Wissel je voeten heel snel."], [0.75, "Blijf laag en kijk voor je uit."]]};
+var TIPS={dribR:"Kijk niet naar de bal en sla niet met je handpalm.",dribL:"Gebruik alleen je linkerhand en blijf rustig.",pound:"Duw vanuit je pols en arm, niet alleen met je schouder.",walk:"Houd de bal naast je en kijk vooruit, niet naar de bal.",hesi:"Maak de stop echt zichtbaar en ga daarna snel door.",cross:"Houd de bal laag, onder je knieën.",dcross:"Doe het eerst langzaam, anders mis je de bal.",between:"Buig je knieën en houd de bal laag.",spider:"Blijf laag staan, het tempo komt vanzelf.",fig8:"Begin langzaam en houd je ogen omhoog.",knees:"Houd je knieën licht gebogen en tegen elkaar.",waist:"Houd je lichaam stil, alleen je handen bewegen.",behind:"Houd de bal dicht bij je rug.",spin:"Houd de bal dicht bij je lichaam tijdens de draai.",inout:"Maak de nepbeweging groot, dat is de truc.",snatch:"Buig je knieën bij het terugtrekken.",jj:"Land zacht op je tenen.",highknee:"Til je knieën echt tot heuphoogte.",squat:"Houd je knieën boven je tenen.",lunge:"Je voorste knie gaat niet voorbij je tenen.",armc:"Maak de cirkels groot en rustig.",shootForm:"Elleboog onder de bal, niet naar buiten.",shootFull:"Zwaai door met je pols tot je vingers naar beneden wijzen.",layup:"Spring omhoog, niet naar voren.",layupL:"Spring omhoog, niet naar voren.",chest:"Duw je duimen naar beneden bij het loslaten.",overhead:"Gebruik je hele arm, niet alleen je polsen.",toss:"Gooi recht omhoog, niet naar voren.",stance:"Houd je billen laag en je rug recht.",slide:"Kruis je voeten niet.",feet:"Blijf laag, niet op rechte benen."};
+var INTRO={"Warming-up":"Zorg voor genoeg ruimte. Sta rechtop met je voeten op heupbreedte.","Dribbelen":"Pak de bal. Sta met gebogen knieën, rug recht en ogen vooruit. Je leert de beweging eerst rustig, stap voor stap.","Schieten":"Sta recht voor de basket, voeten op schouderbreedte, knieën licht gebogen. Pak de bal met je vingertoppen.","Passen":"Sta ongeveer 2 meter van een muur. Pak de bal met twee handen vast.","Verdedigen":"Zorg dat je ruimte hebt om te bewegen. Zet je voeten wijd."};
+
+Object.assign(STEPS,{"head": [[0, "Houd de bal voor je gezicht, je hoofd blijft stil."], [0.25, "Breng de bal naar rechts langs je oor."], [0.5, "Geef hem achter je hoofd door."], [0.75, "Pak hem links en breng hem weer naar voren."]], "fingertip": [[0.02, "Houd je hand open met gespreide vingers."], [0.3, "Duw de bal met alleen je vingertoppen heel snel."], [0.5, "De bal raakt de grond vlak onder je hand."], [0.7, "De bal komt direct omhoog."], [0.9, "Blijf snel en laag stuiteren."]], "zigzag": [[0, "Dribbel schuin naar rechts met je rechterhand."], [0.25, "Maak een kruisdribbel bij de bocht."], [0.5, "Ga schuin naar links met je linkerhand."], [0.75, "Kruis weer en ga naar rechts. Zo maak je een zigzag."]], "low": [[0.02, "Zak diep door je knieën, rug recht."], [0.3, "Duw de bal laag en hard naar beneden."], [0.5, "De bal raakt de grond."], [0.7, "De bal komt laag terug naar je hand."], [0.9, "Houd je hand laag en dribbel snel door."]], "pivot": [[0, "Zet één voet stevig vast. De bal beschermd aan je rechterkant."], [0.25, "Draai met je andere voet om je heen."], [0.5, "Houd de bal aan de andere kant van je lichaam."], [0.75, "Draai terug en bescherm de bal met je ellebogen."]], "shootArc": [[0, "Buig je knieën, de bal bij je borst."], [0.25, "Strek je benen en kijk naar de rand."], [0.5, "Gooi de bal hoog omhoog en kom op je tenen."], [0.75, "Houd je arm omhoog en kijk hoe hij valt."]], "euro": [[0, "Pak de bal met twee handen en loop aan."], [0.25, "Zet een grote stap naar links."], [0.5, "Zet een stap naar rechts en spring."], [0.75, "Leg de bal hoog in en land met twee voeten."]], "rebound": [[0, "Zak door je knieën als de bal tegen de rand valt."], [0.25, "Spring zo hoog je kunt."], [0.5, "Pak de bal met twee handen boven je hoofd."], [0.75, "Land met gebogen knieën en bescherm de bal."]], "longpass": [[0, "Breng de bal achter je hoofd."], [0.25, "Draai je heup en stap naar voren."], [0.5, "Gooi de bal ver met je arm gestrekt."], [0.75, "Zwaai door en kijk waar hij heen gaat."]], "hands": [[0, "Sta laag met je handen bij je heupen."], [0.25, "Til je handen omhoog."], [0.5, "Houd je handen hoog, vingers gespreid."], [0.75, "Laat zakken en blijf laag staan."]], "plank": [[0, "Leg je onderarmen op de grond, ellebogen onder je schouders."], [0.25, "Duw je heupen omhoog tot je lichaam een rechte lijn is."], [0.5, "Houd je buik strak, billen niet omhoog."], [0.75, "Adem rustig door en houd vol."]], "climb": [[0, "Begin in de plank op je handen."], [0.25, "Trek je linkerknie naar je borst."], [0.5, "Zet hem terug en trek de rechter."], [0.75, "Wissel om en om in een rustig tempo."]], "jsquat": [[0, "Zak diep in een squat."], [0.25, "Duw met kracht omhoog."], [0.5, "Spring zo hoog je kunt."], [0.75, "Land zacht met gebogen knieën."]], "calf": [[0, "Sta rechtop met je voeten op heupbreedte."], [0.25, "Kom omhoog op je tenen."], [0.5, "Houd een tel boven."], [0.75, "Zak langzaam terug."]], "balance": [[0, "Sta op één been, de andere knie omhoog."], [0.25, "Strek je armen opzij voor balans."], [0.5, "Kijk naar één punt voor je."], [0.75, "Wissel na de helft van de tijd."]], "sprintspot": [[0, "Sta op je tenen."], [0.25, "Ren op de plek met snelle stapjes."], [0.5, "Til je knieën en beweeg je armen mee."], [0.75, "Houd het tempo hoog."]]});
+Object.assign(TIPS,{"head": "Houd je hoofd stil, alleen je armen bewegen.", "fingertip": "Gebruik alleen je vingertoppen, niet je handpalm.", "zigzag": "Kijk omhoog en houd de bal laag bij de bocht.", "low": "Houd je rug recht, niet voorovergebogen.", "pivot": "Je draaivoet blijft op dezelfde plek.", "shootArc": "Een hogere boog vraagt meer kracht uit je benen.", "euro": "Maak de stappen groot en blijf in balans.", "rebound": "Pak de bal met twee handen en houd hem stevig vast.", "longpass": "Draai je heup mee, dan gaat de bal verder.", "hands": "Blijf op je voeten tot het schot echt komt.", "plank": "Je billen niet omhoog of omlaag.", "climb": "Houd je heupen laag en je rug recht.", "jsquat": "Land zacht, niet op stijve benen.", "calf": "Doe het langzaam, niet stuiteren.", "balance": "Kijk naar één punt, dat helpt tegen wiebelen.", "sprintspot": "Kom niet op je hielen."});
+INTRO["Kracht & conditie"]="Zorg voor een vlakke ondergrond en adem rustig. Stop als iets pijn doet.";
+
+Object.assign(STEPS,{"walkbehind": [[0, "Dribbel lopend met je rechterhand."], [0.25, "Breng de bal achter je rug langs terwijl je doorloopt."], [0.5, "Pak hem met je linkerhand en loop door."], [0.75, "Breng hem weer terug naar rechts."]], "between2": [[0, "Zet één been voor, bal in je voorste hand."], [0.25, "Haal de bal door je benen."], [0.5, "Pak hem achter je benen en haal hem meteen terug."], [0.75, "Houd het ritme: door, terug, door, terug."]], "fig8fast": [[0, "Begin met de bal tussen je benen."], [0.25, "Ga snel rechts om je been."], [0.5, "Door je benen heen."], [0.75, "Snel links om je andere been. Word steeds sneller."]], "crossbetween": [[0, "Begin met een kruisdribbel van rechts naar links."], [0.25, "Haal de bal meteen tussen je benen door."], [0.5, "Pak hem op met je andere hand."], [0.75, "Herhaal naar de andere kant."]], "kneedrib": [[0.02, "Dribbel met rechts en til je linkerknie."], [0.3, "Duw de bal naar beneden en til je knie hoog."], [0.5, "De bal raakt de grond, zet je voet neer."], [0.7, "De bal komt omhoog, til je andere knie."], [0.9, "Wissel om en om en blijf dribbelen."]], "feetdrib": [[0.02, "Sta laag, bal in je rechterhand."], [0.3, "Trippel met je voeten en stuiter de bal."], [0.5, "Houd je voeten snel in beweging."], [0.7, "De bal komt omhoog naar je hand."], [0.9, "Blijf laag en dribbel in hetzelfde ritme."]]});
+Object.assign(TIPS,{"walkbehind": "Houd de bal dicht bij je rug en blijf lopen.", "between2": "Houd de bal laag en je knieën gebogen.", "fig8fast": "Eerst nauwkeurig, daarna sneller.", "crossbetween": "Kijk omhoog, niet naar de bal.", "kneedrib": "Til je knie hoog, maar houd de bal laag.", "feetdrib": "Blijf laag, je voeten blijven licht."});
+function buildSteps(key,cat){
+  var base=STEPS[key]||[];if(!base.length)return [];
+  var out=[[base[0][0],"Voorbereiding: "+(INTRO[cat]||"Sta klaar met voeten op schouderbreedte.")]];
+  base.forEach(function(x){out.push([x[0],x[1]])});
+  out.push([null,"Oefen langzaam: doe de beweging 5 keer heel rustig. Let op: "+(TIPS[key]||"houd je lichaam rustig."),2.2]);
+  out.push([null,"Nu in normaal tempo. Blijf rustig ademen en houd je ogen omhoog.",1]);
+  out.push([null,"Goed zo! Herhaal dit tot de timer afloopt.",1]);
+  return out;
+}
+var stepMode=false,stepIdx=0,curSteps=[];
+var figNow=null,figRaf=null,figPrev=null,viewAng=0,viewTgt=0,spin=false,lastT=0;
+function lerp(a,b,t){return a+(b-a)*t}
+function ballYb(xx,ph){
+  if(ph<0.12)return xx.top+(xx.push-xx.top)*(ph/0.12);
+  if(ph<0.5){var u=(ph-0.12)/0.38;return xx.push+(xx.floor-xx.push)*u*u}
+  if(ph<0.88){var u2=(ph-0.5)/0.38;return xx.floor-(xx.floor-xx.top)*(1-(1-u2)*(1-u2))}
+  return xx.top;
+}
+function ballPathPos(xx,ph){
+  var th=ph*Math.PI*2;
+  if(xx.k==="f8")return [100+30*Math.sin(th),150+15*Math.sin(2*th)];
+  return [100+xx.cx*Math.sin(th),xx.cy+xx.ry*Math.cos(th)];
+}
+var showPath=true,trail=[];
+function drawFig(pa,pb,t,now,mm,xx,phi,zz){
+  var p={};for(var k in pa)p[k]=[lerp(pa[k][0],pb[k][0],t),lerp(pa[k][1],pb[k][1],t)];
+  var imp=0;
+  if(xx&&xx.k==="b"){
+    /* echte stuiter: vasthouden en duwen, vallen (versnellen), stuiteren, omhoog (vertragen), opvangen */
+    var ph=phi,by2=ballYb(xx,ph);
+    p.ball[1]=by2;
+    var hy2=Math.min(xx.push,by2)-14;
+    p[xx.h][1]=hy2;p[xx.e][1]=hy2-22;
+    var depth=(Math.min(xx.push,by2)-xx.top)/(xx.push-xx.top);
+    t=1-depth;
+    if(ph>=0.5&&ph<0.62)imp=1-(ph-0.5)/0.12;
+  }else if(xx&&xx.k==="a"){
+    p.ball[1]-=xx.arc*Math.sin(Math.PI*t);
+    var ed=Math.min(t,1-t);
+    if(ed<0.08)imp=1-ed/0.08;
+  }else if(xx&&(xx.k==="f8"||xx.k==="c")){
+    var bp=ballPathPos(xx,phi),hk=bp[0]<100?"l":"r";
+    p.ball=[bp[0],bp[1]];
+    p[hk+"H"]=[bp[0]+(hk==="l"?-6:6),bp[1]+(xx.hd!==undefined?xx.hd:-13)];
+    p[hk+"E"]=[hk==="l"?84:116,bp[1]+(xx.ed!==undefined?xx.ed:-34)];
+  }
+  if(xx&&xx.bz)p.bz=xx.bz(t);
+  if(xx&&xx.bzp)p.bz=xx.bzp(phi);
+  p.zz=zz||null;
+  if(mm){
+    var bob=mm[0],lean=mm[1],sw=mm[2],lg=mm[3];
+    var dy=bob*(1-t),lx=lean*(t-0.5);
+    var bd=function(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]))};
+    var lNear=bd(p.lH,p.ball)<bd(p.rH,p.ball);
+    /* romp zakt mee en leunt */
+    ["head","neck","hip"].forEach(function(k){p[k][1]+=dy*(k==="hip"?0.9:1);p[k][0]+=lx*(k==="head"?1.4:k==="neck"?1:0.5)});
+    /* knieën buigen naar buiten */
+    p.lK[0]-=dy*0.7;p.rK[0]+=dy*0.7;p.lK[1]+=dy*0.15;p.rK[1]+=dy*0.15;
+    /* armen volgen de romp, de vrije arm zwaait tegen de beweging in */
+    [["lE","lH",lNear],["rE","rH",!lNear]].forEach(function(a){
+      var near=a[2];
+      p[a[0]][1]+=dy;p[a[0]][0]+=lx;
+      p[a[1]][1]+=near?dy*0.3:dy;p[a[1]][0]+=near?lx*0.3:lx;
+      if(!near){var sg=(t-0.5);p[a[0]][0]+=sw*0.6*sg*(a[0]==="lE"?-1:1)*-1;p[a[1]][0]+=sw*1.4*sg*(a[0]==="lE"?-1:1)*-1;p[a[1]][1]-=sw*0.6*Math.abs(sg)}
+    });
+    /* voeten stappen om en om */
+    if(lg){p.lF[1]-=lg*t;p.lK[1]-=lg*t*0.5;p.rF[1]-=lg*(1-t);p.rK[1]-=lg*(1-t)*0.5}
+  }
+  function pl(arr){return arr.map(function(k){return p[k][0].toFixed(1)+","+p[k][1].toFixed(1)}).join(" ")}
+  function ln(c,w,arr){return '<polyline points="'+pl(arr)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+  var SK="#f3c9a0",bx0=p.ball;
+  var c=Math.cos(viewAng*Math.PI/180),sn=Math.sin(viewAng*Math.PI/180);
+  var ZZ={head:0,neck:0,hip:0,lE:5,rE:5,lH:10,rH:10,lK:3,rK:3,lF:2,rF:2,ball:12};
+  function zOf(k){
+    if(k==="ball"&&p.bz!=null)return p.bz;
+    var zz=p.zz;
+    if(zz){
+      if(zz.A&&zz.B){var za=zz.A[k],zb=zz.B[k];if(za!=null&&zb!=null)return lerp(za,zb,t)}
+      else if(zz[k]!=null)return zz[k];
+    }
+    return ZZ[k];
+  }
+  function J(k,dz){return [p[k][0],p[k][1],zOf(k)+(dz||0)]}
+  function pr(a){var u=a[0]-100;return {x:100+u*c+a[2]*sn,y:a[1],d:-u*sn+a[2]*c}}
+  var nz=zOf("neck"),hz=zOf("hip");
+  var lS=[p.neck[0]-11,p.neck[1]+3,nz],rS=[p.neck[0]+11,p.neck[1]+3,nz],lP=[p.hip[0]-6,p.hip[1],hz],rP=[p.hip[0]+6,p.hip[1],hz];
+  var H=pr(J("head")),B=pr(J("ball")),N=pr(J("neck")),HP=pr(J("hip"));
+  var low=Math.max(0,Math.min(1,(B.y-150)/22));
+  var sx=1+0.18*low,sy=1-0.18*low;
+  var h=Math.max(0,Math.min(1,(184-B.y)/170));
+  var items=[];
+  function PL(pts,col,w){return '<polyline points="'+pts.map(function(q){return q.x.toFixed(1)+","+q.y.toFixed(1)}).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+  function limb(a,b2,c2,col,w,foot,hand){
+    var q=[pr(a),pr(b2),pr(c2)],o2=PL(q,col,w);
+    if(foot){var t2=pr([c2[0],c2[1],c2[2]+11]);o2+='<line x1="'+q[2].x.toFixed(1)+'" y1="'+q[2].y.toFixed(1)+'" x2="'+t2.x.toFixed(1)+'" y2="'+t2.y.toFixed(1)+'" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>'}
+    if(hand){
+      var hx=q[2].x,hy=q[2].y;
+      o2+='<circle cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="6.5" fill="'+SK+'" stroke="#c99b6c" stroke-width="1"/>';
+      var dx=B.x-hx,dy=B.y-hy,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<22&&d>0){var ux=dx/d,uy=dy/d,nx=-uy,ny=ux;
+        for(var i=-1;i<=1;i++)o2+='<line x1="'+(hx+nx*i*3).toFixed(1)+'" y1="'+(hy+ny*i*3).toFixed(1)+'" x2="'+(hx+ux*10+nx*i*4).toFixed(1)+'" y2="'+(hy+uy*10+ny*i*4).toFixed(1)+'" stroke="'+SK+'" stroke-width="2.6" stroke-linecap="round"/>'}
+    }
+    return {d:(q[0].d+q[1].d+q[2].d)/3,s:o2};
+  }
+  items.push(limb(lP,J("lK"),J("lF"),"#9ca3af",7,true,false));
+  items.push(limb(rP,J("rK"),J("rF"),"#f1f5f9",7,true,false));
+  items.push(limb(lS,J("lE"),J("lH"),"#9ca3af",6,false,true));
+  items.push(limb(rS,J("rE"),J("rH"),"#f1f5f9",6,false,true));
+  /* romp met schouders en heupen */
+  var tw=8+12*Math.abs(c);
+  var LS=pr(lS),RS=pr(rS);
+  items.push({d:0,s:PL([N,HP],"#2563eb",tw)+PL([N,HP],"#1d4ed8",3)+PL([LS,RS],"#2563eb",9)});
+  /* kop */
+  var f=c,eo="";
+  var hs='<circle cx="'+H.x.toFixed(1)+'" cy="'+H.y.toFixed(1)+'" r="14" fill="'+(f<-0.15?"#1f2937":SK)+'"/>';
+  if(f>=-0.15){
+    hs+='<path d="M'+(H.x-13.4).toFixed(1)+' '+(H.y-5).toFixed(1)+'A14 14 0 0 1 '+(H.x+13.4).toFixed(1)+' '+(H.y-5).toFixed(1)+'Z" fill="#1f2937"/>';
+    var al=Math.max(0,Math.min(1,(f+0.15)/0.5));
+    eo='<g opacity="'+al.toFixed(2)+'"><circle cx="'+(H.x+7*sn-4.5*c).toFixed(1)+'" cy="'+(H.y+2).toFixed(1)+'" r="2" fill="#222"/><circle cx="'+(H.x+7*sn+4.5*c).toFixed(1)+'" cy="'+(H.y+2).toFixed(1)+'" r="2" fill="#222"/></g>';
+  }
+  items.push({d:0.5,s:hs+eo});
+  /* bal */
+  var ang=((now||0)/3)%360;
+  items.push({d:B.d+6,s:'<g transform="translate('+B.x.toFixed(1)+' '+B.y.toFixed(1)+') scale('+sx.toFixed(2)+' '+sy.toFixed(2)+')"><circle r="12" fill="#f97316" stroke="#7c2d12" stroke-width="2"/><g transform="rotate('+ang.toFixed(0)+')"><path d="M-12 0H12M0 -12V12" stroke="#7c2d12" stroke-width="1.6"/><path d="M-8.5 -8.5Q0 0 -8.5 8.5M8.5 -8.5Q0 0 8.5 8.5" stroke="#7c2d12" stroke-width="1.4" fill="none"/></g></g>'});
+  items.sort(function(a,b){return a.d-b.d});
+  var o='<line x1="10" y1="184" x2="190" y2="184" stroke="#444" stroke-width="3" stroke-linecap="round"/>';
+  o+='<ellipse cx="'+B.x.toFixed(1)+'" cy="185" rx="'+(14-8*h).toFixed(1)+'" ry="3" fill="#000" opacity="'+(0.55-0.4*h).toFixed(2)+'"/>';
+  o+='<ellipse cx="'+HP.x.toFixed(1)+'" cy="186" rx="'+(14+22*Math.abs(c)).toFixed(1)+'" ry="3" fill="#000" opacity=".35"/>';
+  if(showPath){
+    var NN=40,pts=[],mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+    for(var i=0;i<=NN;i++){
+      var ph2=i/NN,t2=(Math.sin(ph2*Math.PI*2-Math.PI/2)+1)/2;
+      var bx2=lerp(pa.ball[0],pb.ball[0],t2),by3=lerp(pa.ball[1],pb.ball[1],t2);
+      if(xx&&xx.k==="b")by3=ballYb(xx,ph2);else if(xx&&xx.k==="a")by3-=xx.arc*Math.sin(Math.PI*t2);else if(xx&&(xx.k==="f8"||xx.k==="c")){var bq=ballPathPos(xx,ph2);bx2=bq[0];by3=bq[1]}
+      var q2=pr([bx2,by3,(xx&&xx.bz)?xx.bz(t2):(xx&&xx.bzp)?xx.bzp(ph2):12]);pts.push(q2);
+      mnx=Math.min(mnx,q2.x);mxx=Math.max(mxx,q2.x);mny=Math.min(mny,q2.y);mxy=Math.max(mxy,q2.y);
+    }
+    if(Math.max(mxx-mnx,mxy-mny)>14){
+      o+='<polyline points="'+pts.map(function(q){return q.x.toFixed(1)+","+q.y.toFixed(1)}).join(" ")+'" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round" opacity=".95"/>';
+      [6,14,26,34].forEach(function(i){
+        var q=pts[i],q3=pts[i+1],dx=q3.x-q.x,dy=q3.y-q.y,dd=Math.sqrt(dx*dx+dy*dy);
+        if(dd<0.4)return;
+        var ux=dx/dd,uy=dy/dd,nx=-uy,ny=ux;
+        o+='<polygon points="'+(q.x+ux*9).toFixed(1)+","+(q.y+uy*9).toFixed(1)+' '+(q.x-ux*5+nx*7).toFixed(1)+','+(q.y-uy*5+ny*7).toFixed(1)+' '+(q.x-ux*5-nx*7).toFixed(1)+','+(q.y-uy*5-ny*7).toFixed(1)+'" fill="#fde047" stroke="#b45309" stroke-width="1"/>';
+      });
+      var mk=[];
+      if(xx&&xx.k==="b")mk=[pts[20]];else if(xx&&xx.k==="a")mk=[pts[0],pts[20]];
+      mk.forEach(function(q){
+        o+='<path d="M'+(q.x-6).toFixed(1)+' 181L'+(q.x+6).toFixed(1)+' 189M'+(q.x+6).toFixed(1)+' 181L'+(q.x-6).toFixed(1)+' 189" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>';
+      });
+    }
+    /* spoor van de bal */
+    if(now)trail.push([B.x,B.y]);
+    if(trail.length>9)trail.shift();
+    trail.forEach(function(q,i){o+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(3+i*0.9).toFixed(1)+'" fill="#f97316" opacity="'+(0.05+i*0.035).toFixed(2)+'"/>'});
+  }
+  if(imp>0){o+='<ellipse cx="'+B.x.toFixed(1)+'" cy="185" rx="'+(12+26*(1-imp)).toFixed(1)+'" ry="'+(2+4*(1-imp)).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="2" opacity="'+(0.7*imp).toFixed(2)+'"/>'}
+  items.forEach(function(x){o+=x.s});
+  $("fig").innerHTML=o;
+  return imp;
+}
+var accPh=0;
+function setFig(fam){
+  trail=[];accPh=0;
+  if(figRaf)cancelAnimationFrame(figRaf);
+  figRaf=null;
+  if(!fam)return;
+  var t0=performance.now();
+  (function loop(now){
+    var dt=lastT?Math.min(50,now-lastT):16;lastT=now;
+    if(spin){viewAng+=dt*0.07}else{viewAng+=(viewTgt-viewAng)*Math.min(1,dt*0.012)}
+    var st=(stepMode&&curSteps.length)?curSteps[Math.min(stepIdx,curSteps.length-1)]:null;
+    if(st&&st[0]!==null){
+      /* vaste houding in deze stap */
+      var sp=st[0];
+      drawFig(fam[0],fam[1],(Math.sin(sp*Math.PI*2-Math.PI/2)+1)/2,0,fam[3],fam[4],sp,fam[5]);
+    }else{
+      /* bewegende stap (langzaam of normaal) of gewone animatie */
+      var mult=st?st[2]:1,live=!paused||!!st;
+      if(live){accPh=(accPh+dt/(fam[2]*1.7*mult))%1}
+      var tt=(Math.sin(accPh*Math.PI*2-Math.PI/2)+1)/2;
+      var im=drawFig(fam[0],fam[1],tt,live?now:0,fam[3],fam[4],accPh,fam[5]);
+      if(im>0.85&&!wasImp&&live)thud();
+      wasImp=im>0.85;
+    }
+    figRaf=requestAnimationFrame(loop);
+  })(t0);
+}
+
+var inRest=false;
+function show(rest){
+  inRest=rest;
+  var it=q[idx];
+  $("run").className=rest?"rest":"";
+  $("cnt").textContent="Oefening "+(idx+1)+" van "+q.length;
+  $("prog").style.width=((idx+(rest?0:0))/q.length*100)+"%";
+  if(rest){
+    $("catName").textContent="Rust";
+    $("dname").textContent="Even bijkomen";
+    $("desc").textContent="Pak wat water. Hierna: "+it.n+".";
+    left=REST;
+    setFig([P({}),P({}),1]);
+    curSteps=[];
+  }else{
+    $("catName").textContent=it.cat;
+    $("dname").textContent=it.n;
+    $("desc").textContent=it.d;
+    left=it.t;
+    setFig(famFor(it.n));
+    var fk=famKeyFor(it.n);curSteps=buildSteps(fk,it.cat);stepIdx=0;curDrill=it;curKey=fk;
+    if(fk==="between"||fk==="spider"||fk==="plank"||fk==="climb")setView(90);
+  }
+  $("next").textContent=(!rest&&q[idx+1])?"Hierna: "+q[idx+1].n:"";
+  $("pause").textContent="Pauze";paused=false;
+  if(stepMode&&curSteps.length){paused=true;$("pause").textContent="Verder"}
+  renderStep();
+  tick(true);
+}
+function tick(first){
+  $("time").textContent=left;
+  if(tm)clearInterval(tm);
+  tm=setInterval(function(){
+    if(paused)return;
+    left--;
+    if(left<=0){try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}adv();return}
+    $("time").textContent=left;
+  },1000);
+}
+function adv(){
+  if(tm){clearInterval(tm);tm=null}
+  if(inRest){show(false);return}
+  idx++;
+  if(idx>=q.length){finish();return}
+  show(true);
+}
+function finish(){
+  setFig(null);
+  if(tm){clearInterval(tm);tm=null}
+  stats.sessions++;
+  var d=new Date();stats.last=d.getDate()+"-"+(d.getMonth()+1);
+  sv();
+  $("run").classList.add("hidden");$("end").classList.remove("hidden");
+  $("endTxt").textContent=q.length+" oefeningen gedaan. Goed gewerkt!";
+}
+function renderStep(){
+  var box=$("stepbox");
+  if(!stepMode||!curSteps.length){box.classList.add("hidden");return}
+  box.classList.remove("hidden");
+  stepIdx=Math.max(0,Math.min(stepIdx,curSteps.length-1));
+  $("stepN").textContent="Stap "+(stepIdx+1)+" van "+curSteps.length;
+  $("stepT").textContent=curSteps[stepIdx][1];
+  $("sPrev").style.opacity=stepIdx===0?.4:1;
+  $("sNext").textContent=stepIdx===curSteps.length-1?"Opnieuw":"Volgende";
+}
+$("sPrev").onclick=function(){stepIdx=Math.max(0,stepIdx-1);renderStep()};
+$("sNext").onclick=function(){stepIdx=(stepIdx+1)%curSteps.length;renderStep()};
+$("stepBtn").onclick=function(){
+  stepMode=!stepMode;this.classList.toggle("on",stepMode);
+  this.textContent=stepMode?"Animatie":"Stappen";
+  if(stepMode){if(curSteps.length){paused=true;$("pause").textContent="Verder"}}
+  else{paused=false;$("pause").textContent="Pauze"}
+  stepIdx=0;renderStep();
+};
+$("rt").onclick=function(){showPath=!showPath;trail=[];this.textContent=showPath?"Route aan":"Route uit";this.classList.toggle("on",showPath)};
+$("snd").onclick=function(){
+  soundOn=!soundOn;this.textContent=soundOn?"Geluid aan":"Geluid uit";this.classList.toggle("on",soundOn);
+  if(soundOn){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}thud()}
+};
+function setView(v){
+  document.querySelectorAll("#views button").forEach(function(x){x.classList.toggle("on",x.dataset.v===String(v))});
+  if(v==="spin"){spin=true}
+  else{if(spin){var a=((viewAng%360)+360)%360;if(a>180)a-=360;viewAng=a}spin=false;viewTgt=+v}
+}
+document.querySelectorAll("#views button").forEach(function(b){
+  b.onclick=function(){setView(b.dataset.v);return;
+    document.querySelectorAll("#views button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    if(b.dataset.v==="spin"){spin=true}
+    else{
+      if(spin){var a=((viewAng%360)+360)%360;if(a>180)a-=360;viewAng=a}
+      spin=false;viewTgt=+b.dataset.v;
+    }
+  };
+});
+$("startBtn").onclick=start;
+$("pause").onclick=function(){paused=!paused;this.textContent=paused?"Verder":"Pauze"};
+$("skip").onclick=function(){adv()};
+$("stop").onclick=function(){
+  setFig(null);
+  if(tm){clearInterval(tm);tm=null}
+  $("run").classList.add("hidden");$("menu").classList.remove("hidden");drawMenu()
+};
+$("again").onclick=function(){$("end").classList.add("hidden");$("menu").classList.remove("hidden");drawMenu()};
+
+/* ===== Opnemen en feedback ===== */
+var curDrill=null,curKey="",recWasPaused=false,recBusy=false;
+function recShow(on){
+  $("rec").classList.toggle("hidden",!on);
+  if(on){
+    recWasPaused=paused;paused=true;
+    $("recName").textContent=curDrill?curDrill.n:"";
+    $("recThumbs").innerHTML="";$("recOut").textContent="";$("recStatus").textContent="";
+    $("recPick").style.display="";$("recAgain").style.display="none";
+  }else{
+    if(stepMode&&curSteps.length){paused=true;$("pause").textContent="Verder"}
+    else{paused=recWasPaused;$("pause").textContent=paused?"Verder":"Pauze"}
+  }
+}
+function waitEv(el,ev,ms){
+  return new Promise(function(res,rej){
+    var done=false,tm=setTimeout(function(){if(!done){done=true;rej(new Error("timeout"))}},ms||6000);
+    el.addEventListener(ev,function h(){if(!done){done=true;clearTimeout(tm);res()}},{once:true});
+    el.addEventListener("error",function(){if(!done){done=true;clearTimeout(tm);rej(new Error("videofout"))}},{once:true});
+  });
+}
+async function grabFrames(file,n){
+  var url=URL.createObjectURL(file),v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+  await waitEv(v,"loadedmetadata",8000);
+  var dur=v.duration;
+  if(!isFinite(dur)||dur<=0){/* sommige telefoons geven geen duur: even afspelen */
+    try{v.currentTime=1e6;await waitEv(v,"seeked",4000);dur=v.currentTime;v.currentTime=0;await waitEv(v,"seeked",4000)}catch(e){}
+  }
+  if(!isFinite(dur)||dur<=0)dur=5;
+  var out=[];
+  for(var i=0;i<n;i++){
+    $("recStatus").textContent="Beelden uitpakken ("+(i+1)+" van "+n+")";
+    var t=dur*(i+0.5)/n;
+    var sk=waitEv(v,"seeked",5000);v.currentTime=t;
+    try{await sk}catch(e){continue}
+    var w=v.videoWidth,h=v.videoHeight;if(!w||!h)continue;
+    var sc=Math.min(1,560/Math.max(w,h)),c=document.createElement("canvas");
+    c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    var blob=await new Promise(function(r){c.toBlob(r,"image/jpeg",0.72)});
+    if(blob)out.push(blob);
+  }
+  URL.revokeObjectURL(url);
+  return out;
+}
+async function analyse(file){
+  if(recBusy)return;recBusy=true;
+  $("recPick").style.display="none";$("recOut").textContent="";$("recThumbs").innerHTML="";
+  try{
+    var sample=window.claude&&await window.claude.use("sample");
+    if(!sample){$("recStatus").textContent="";$("recOut").textContent="Deze functie werkt alleen als je deze pagina in Claude opent.";return}
+    var lim={};try{lim=await sample.limits()}catch(e){}
+    if(lim&&lim.images===false){$("recOut").textContent="Foto's analyseren staat hier niet aan.";return}
+    var mx=(lim&&typeof lim.images==="number")?lim.images:((lim&&lim.images&&lim.images.max)||8);
+    var n=Math.max(2,Math.min(8,mx));
+    var fr=await grabFrames(file,n);
+    if(!fr.length){$("recStatus").textContent="";$("recOut").textContent="Ik kon geen beelden uit de video halen. Probeer een kortere video of film opnieuw.";return}
+    fr.forEach(function(b){var im=document.createElement("img");im.src=URL.createObjectURL(b);$("recThumbs").appendChild(im)});
+    var d=curDrill||{n:"basketbaloefening",d:""};
+    var steps=(curSteps||[]).filter(function(x){return x[0]!==null}).map(function(x,i){return (i+1)+". "+x[1]}).join(" ");
+    var tip=TIPS[curKey]||"";
+    var prompt="Je bent een vriendelijke basketbalcoach voor een beginner. Hieronder staan "+fr.length+" losse beelden uit één video, in tijdsvolgorde, van iemand die de oefening \""+d.n+"\" doet.\n"+
+      "Uitleg van de oefening: "+d.d+"\nDe juiste stappen zijn: "+steps+"\nVeelgemaakte fout: "+tip+"\n\n"+
+      "Kijk naar houding, knieën, rug, ogen, handen, voeten en positie van de bal. Beoordeel alleen wat je echt op de beelden ziet. Als iets niet te zien is (door de camerahoek, of omdat je maar losse beelden hebt) of er geen persoon te zien is, zeg dat eerlijk en verzin niets. Zeg niets over uiterlijk of kleding.\n"+
+      "Antwoord in het Nederlands, kort en direct, in deze opbouw:\nWat goed ging: 1 of 2 punten.\nWat je moet veranderen: maximaal 3 concrete punten, het belangrijkste eerst.\nProbeer dit nu: 1 simpele opdracht.\nGebruik geen sterretjes of andere opmaak.";
+    $("recStatus").textContent="Claude kijkt mee...";
+    var res=await sample(prompt,{images:fr,modelTier:"default",cache:false,onText:function(x){$("recOut").textContent=x.text;$("recStatus").textContent=""}});
+    if(res&&res.text)$("recOut").textContent=res.text;
+    $("recStatus").textContent="";
+  }catch(e){
+    var code=e&&e.code;
+    $("recStatus").textContent="";
+    $("recOut").textContent=code==="not_granted"?"Je hebt geen toestemming gegeven, dus ik kan niet meekijken.":code==="rate_limited"?"Te vaak achter elkaar. Wacht even en probeer het daarna opnieuw.":"Er ging iets mis ("+((e&&e.message)||"onbekend")+"). Probeer het nog een keer, het liefst met een kortere video.";
+  }finally{
+    recBusy=false;$("recAgain").style.display="";
+  }
+}
+["f1","f2","f3"].forEach(function(id){
+  $(id).onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)analyse(f)};
+});
+$("recBtn").onclick=function(){recShow(true)};
+$("recClose").onclick=function(){recShow(false)};
+$("recAgain").onclick=function(){$("recPick").style.display="";$("recOut").textContent="";$("recThumbs").innerHTML="";$("recAgain").style.display="none"};
+
+/* ===== Uitdagingen ===== */
+var CH=[
+ {id:"kruis",n:"Kruisdribbels in 30 seconden",type:"count",t:30,u:"keer",d:"Doe zoveel kruisdribbels als je kunt. Tel goed mee."},
+ {id:"tussen",n:"Tussen de benen in 30 seconden",type:"count",t:30,u:"keer",d:"Haal de bal zo vaak mogelijk tussen je benen door."},
+ {id:"vrij",n:"Vrije worpen: 10 pogingen",type:"score",u:"van 10",max:10,d:"Schiet 10 vrije worpen. Hoeveel gaan erin?"},
+ {id:"layup",n:"Layups in 60 seconden",type:"count",t:60,u:"keer",d:"Doe zoveel layups als je kunt (met bal oprapen). Tel alleen de geslaagde."},
+ {id:"squat",n:"Squats in 60 seconden",type:"count",t:60,u:"keer",d:"Doe zoveel goede squats als je kunt. Zak echt diep."},
+ {id:"balans",n:"Balans op één been",type:"stop",u:"seconden",d:"Sta op één been. Druk op Stop zodra je je voet neerzet."},
+ {id:"plank",n:"Plank: hoe lang hou je vol?",type:"stop",u:"seconden",d:"Houd de plank vast. Druk op Stop als je het niet meer kunt."}
+];
+var CHS={};
+try{CHS=JSON.parse(localStorage.getItem("bb-chal2"))||{}}catch(e){CHS={}}
+function chSave(){try{localStorage.setItem("bb-chal2",JSON.stringify(CHS))}catch(e){}}
+function chRec(id){return CHS[id]||(CHS[id]={best:0,hist:[]})}
+var chTm=null,chVal=0;
+function chClear(){if(chTm){clearInterval(chTm);chTm=null}}
+function chBody(h){$("chalBody").innerHTML=h}
+function chShow(on){chClear();$("chal").classList.toggle("hidden",!on);$("menu").classList.toggle("hidden",on);if(on)chList();else drawMenu()}
+function chList(){
+  var h='<h1>Uitdagingen</h1><p class="sub">Doe een uitdaging en verbeter je record.</p>';
+  CH.forEach(function(c,i){
+    var r=chRec(c.id);
+    h+='<button class="cat" data-c="'+i+'"><span><b>'+c.n+'</b><small>'+(r.best?'Record: '+r.best+' '+c.u:'Nog geen record')+'</small></span></button>';
+  });
+  h+='<button class="big ghost" id="chBack">Terug</button>';
+  chBody(h);
+  document.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){chDetail(+b.dataset.c)}});
+  $("chBack").onclick=function(){chShow(false)};
+}
+function chDetail(i){
+  chClear();
+  var c=CH[i],r=chRec(c.id);
+  var h='<h1>'+c.n+'</h1><div class="chbox"><div>'+c.d+'</div><div class="hist" style="margin-top:10px">'+(r.best?'Je record: <b>'+r.best+' '+c.u+'</b>':'Je hebt nog geen record.')+'</div>';
+  if(r.hist.length){h+='<div class="hist">Laatste keren: '+r.hist.slice(0,5).map(function(x){return x.v+' ('+x.d+')'}).join(', ')+'</div>'}
+  h+='</div><button class="big" id="chGo">Start</button><button class="big ghost" id="chBack">Terug</button>';
+  chBody(h);
+  $("chGo").onclick=function(){chStart(i)};
+  $("chBack").onclick=chList;
+}
+function chStart(i){
+  var c=CH[i];
+  if(c.type==="score"){chVal=0;chInput(i)}
+  else if(c.type==="stop")chStop(i);
+  else chCount(i);
+}
+function chCount(i){
+  var c=CH[i],n=3;
+  chBody('<h1>'+c.n+'</h1><div class="lbl">Maak je klaar</div><div class="bigNum" id="chNum">3</div><button class="big ghost" id="chStopBtn">Stoppen</button>');
+  $("chStopBtn").onclick=function(){chDetail(i)};
+  chClear();
+  chTm=setInterval(function(){
+    n--;
+    if(n>0){$("chNum").textContent=n;return}
+    chClear();
+    var left=c.t;
+    $("chNum").textContent=left;
+    document.querySelector("#chalBody .lbl").textContent="Ga!";
+    try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+    chTm=setInterval(function(){
+      left--;$("chNum").textContent=left;
+      if(left<=0){chClear();try{navigator.vibrate&&navigator.vibrate(500)}catch(e){}chVal=0;chInput(i)}
+    },1000);
+  },1000);
+}
+function chStop(i){
+  var c=CH[i],t0=Date.now();
+  chBody('<h1>'+c.n+'</h1><div class="lbl">Tijd</div><div class="bigNum" id="chNum">0</div><button class="big" id="chStopBtn">Stop</button>');
+  chClear();
+  chTm=setInterval(function(){$("chNum").textContent=Math.floor((Date.now()-t0)/1000)},200);
+  $("chStopBtn").onclick=function(){var v=Math.round((Date.now()-t0)/1000);chClear();chFinish(i,v)};
+}
+function chInput(i){
+  var c=CH[i],mx=c.max||999;
+  chBody('<h1>'+c.n+'</h1><div class="lbl">'+(c.type==="score"?'Hoeveel gingen erin?':'Hoeveel heb je gedaan?')+'</div><div class="step"><button id="chMin">−</button><span id="chV">'+chVal+'</span><button id="chPlus">+</button></div><button class="big ghost" id="chPlus5">+5</button><button class="big" id="chSave">Opslaan</button><button class="big ghost" id="chCancel">Annuleren</button>');
+  function up(){$("chV").textContent=chVal}
+  $("chMin").onclick=function(){chVal=Math.max(0,chVal-1);up()};
+  $("chPlus").onclick=function(){chVal=Math.min(mx,chVal+1);up()};
+  $("chPlus5").onclick=function(){chVal=Math.min(mx,chVal+5);up()};
+  $("chSave").onclick=function(){chFinish(i,chVal)};
+  $("chCancel").onclick=function(){chDetail(i)};
+}
+function chFinish(i,v){
+  var c=CH[i],r=chRec(c.id),oud=r.best,nieuw=v>oud;
+  r.hist.unshift({v:v,d:new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"short"})});
+  r.hist=r.hist.slice(0,10);
+  if(nieuw)r.best=v;
+  chSave();
+  var msg=nieuw?(oud?'Nieuw record! Je verbeterde je oude record van '+oud+'.':'Eerste record gezet!'):(v===oud?'Gelijk aan je record. Probeer nog eens.':'Je record is '+oud+'. Nog '+(oud-v)+' om te verbeteren.');
+  chBody('<h1>'+c.n+'</h1><div class="chbox"><div class="lbl">Jouw score</div><div class="bigNum">'+v+'</div><div style="text-align:center">'+c.u+'</div></div><div class="out" style="text-align:center">'+msg+'</div><button class="big" id="chAgain">Nog een keer</button><button class="big ghost" id="chBack">Terug naar uitdagingen</button>');
+  $("chAgain").onclick=function(){chStart(i)};
+  $("chBack").onclick=chList;
+}
+$("chalBtn").onclick=function(){chShow(true)};
+
+ld();drawMenu();
+</script>
+</body>
+</html>
